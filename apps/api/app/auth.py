@@ -41,4 +41,13 @@ def current_user(
         user.role = x_user_role
         user.department = x_user_department
         db.commit()
+    if (user.status or "approved") != "approved":
+        # A session can only exist for an approved person (sign-in checks it), but a decision can change while one is open.
+        raise HTTPException(status_code=403, detail="Your access is waiting for an administrator's approval." if user.status == "pending" else "Your access to this playground was not approved.")
     return user
+
+
+def require_internal(x_internal_key: str = Header(default="")) -> None:
+    """For calls the web app makes before anyone is signed in: sign-in checks, approval links and page hits."""
+    if x_internal_key != settings.internal_key:
+        raise HTTPException(status_code=401, detail="Missing or invalid internal key")

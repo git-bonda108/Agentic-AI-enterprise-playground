@@ -88,12 +88,13 @@ export function Topbar({ user, onOpenSearch }: { user: ShellUser; onOpenSearch: 
               {alerts.length === 0 && <DropdownMenuItem disabled>No alerts this month</DropdownMenuItem>}
               {alerts.slice(0, 6).map((a) => (
                 <DropdownMenuItem key={a.id} className={a.acknowledged ? "opacity-60" : ""} title={a.message || undefined}>
-                  <span className={`size-1.5 shrink-0 rounded-full ${a.kind === "canary" ? "bg-brand-pink" : a.threshold >= 100 ? "bg-brand-rose" : "bg-brand-amber"}`} />
-                  <span className="truncate">{a.kind === "canary" ? a.label : `${a.label} at ${a.threshold}%`}</span>
+                  <span className={`size-1.5 shrink-0 rounded-full ${a.kind === "canary" ? "bg-brand-pink" : a.kind === "access" ? "bg-brand-violet" : a.threshold >= 100 ? "bg-brand-rose" : "bg-brand-amber"}`} />
+                  <span className="truncate">{a.kind === "canary" || a.kind === "access" ? a.label : `${a.label} at ${a.threshold}%`}</span>
                 </DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            {alerts.some((a) => a.kind === "access" && !a.acknowledged) && <DropdownMenuItem render={<Link href="/admin/users" />}>Review access requests</DropdownMenuItem>}
             <DropdownMenuItem render={<Link href="/admin/budgets" />}>Manage budgets</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

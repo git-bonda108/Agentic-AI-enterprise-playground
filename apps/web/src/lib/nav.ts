@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Compass, Hammer, FlaskConical, Activity, Users, ShieldCheck,
   Boxes, Blocks, Layers, Cloud, Plug, Sparkles, MessagesSquare, Bot, NotebookPen,
   BookOpen, Database, ClipboardCheck, Radar, Play, Waypoints, Coins, TrendingUp,
-  Trophy, Medal, Star, UserCog, ScrollText, Wallet, Settings, Workflow, GitBranch,
+  Trophy, Medal, Star, BarChart3, UserCog, ScrollText, Wallet, Settings, Workflow, GitBranch,
 } from "lucide-react";
 
 export type NavItem = {
@@ -69,6 +69,7 @@ export const NAV: NavSection[] = [
       { title: "Traces", href: "/operate/traces", icon: Waypoints, batch: 3, blurb: "Step-by-step traces with tokens and latency." },
       { title: "Cost", href: "/operate/cost", icon: Coins, batch: 2, blurb: "Drill from organisation to a single ledger row: cost and tokens by department, user, feature, model, blueprint and conversation, with CSV export." },
       { title: "Adoption", href: "/operate/adoption", icon: TrendingUp, batch: 8, blurb: "Hours per feature, cost per outcome, ROI matrix." },
+      { title: "App analytics", href: "/operate/analytics", icon: BarChart3, batch: 0, blurb: "Page views, visitors, sign-ins and access requests for the playground itself." },
     ],
   },
   {

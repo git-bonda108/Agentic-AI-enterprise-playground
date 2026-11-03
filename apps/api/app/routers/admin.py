@@ -46,7 +46,7 @@ class BudgetsBody(BaseModel):
 @router.get("/users")
 def list_users(_: User = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
     users = db.scalars(select(User).order_by(User.name)).all()
-    return {"users": [{"id": u.id, "name": u.name, "email": u.email, "role": u.role, "department": u.department, "created_at": u.created_at.isoformat()} for u in users]}
+    return {"users": [{"id": u.id, "name": u.name, "email": u.email, "role": u.role, "department": u.department, "status": u.status or "approved", "provider": u.provider, "created_at": u.created_at.isoformat()} for u in users]}
 
 
 @router.patch("/users/{user_id}")

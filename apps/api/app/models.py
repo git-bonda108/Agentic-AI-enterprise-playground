@@ -23,6 +23,13 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(32), default="explorer")
     department: Mapped[str] = mapped_column(String(128), default="General")
+    # Access: approved | pending | rejected. Existing and seeded people are approved; new SSO accounts may start pending.
+    status: Mapped[str] = mapped_column(String(16), default="approved")
+    provider: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    approval_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    approval_decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    approval_decided_by: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    last_sign_in_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -455,3 +462,22 @@ class AppSetting(Base):
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
     value: Mapped[dict] = mapped_column(JSON, default=dict)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+
+
+class PageHit(Base):
+    """One hit on the web app: a page view, a sign-in, or a sign-in that is waiting for approval. Feeds App analytics."""
+
+    __tablename__ = "page_hits"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    kind: Mapped[str] = mapped_column(String(24), default="page", index=True)  # page | sign_in | sign_in_pending | sign_in_rejected
+    path: Mapped[str] = mapped_column(String(300), default="", index=True)
+    user_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    visitor_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    referrer: Mapped[str] = mapped_column(String(300), default="")
+    browser: Mapped[str] = mapped_column(String(32), default="")
+    os: Mapped[str] = mapped_column(String(32), default="")
+    device: Mapped[str] = mapped_column(String(16), default="")
+    provider: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)

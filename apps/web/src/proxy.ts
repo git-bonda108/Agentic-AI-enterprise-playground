@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/auth";
 import { SESSION_COOKIE_NAMES, SIGNED_OUT_AT_COOKIE, sessionIsCurrent } from "@/lib/session-epoch";
 
-const PUBLIC_PREFIXES = ["/login", "/api/auth", "/api/health"];
+const PUBLIC_PREFIXES = ["/login", "/api/auth", "/api/health", "/access/"];
 
 const authed = auth((req) => {
   const { pathname } = req.nextUrl;
@@ -40,5 +40,5 @@ export default proxy;
 // redirecting, and running the auth wrapper there would re-issue the rolling session cookie on every background poll,
 // which can resurrect a session that was signed out while a poll was in flight.
 export const config = {
-  matcher: ["/((?!api/pg|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)"],
+  matcher: ["/((?!api/pg|api/hit|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)"],
 };

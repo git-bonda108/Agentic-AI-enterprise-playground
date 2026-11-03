@@ -43,6 +43,20 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = 240
     # Fernet key (urlsafe base64, 32 bytes) for personal provider keys at rest. Empty derives one from the internal key locally only.
     key_encryption_key: str = ""
+    # Sign-in approvals: new single sign-on accounts wait as "pending" until an administrator approves them.
+    approval_required: bool = False
+    # Who receives access requests by e-mail (comma separated). These addresses are approved automatically.
+    approval_email: str = ""
+    # Further addresses or @domains approved without a request, comma separated (for example "@wns.com").
+    approval_auto: str = ""
+    # The web app's public address, used for the links in e-mails.
+    public_url: str = "http://localhost:3000"
+    # Outgoing mail. Gmail: host smtp.gmail.com, port 587, the Gmail address as user and an app password.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
 
 
 settings = Settings()

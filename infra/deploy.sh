@@ -70,6 +70,16 @@ az deployment group create \
                oidcName="${AUTH_OIDC_NAME:-Company sign-in}" \
                allowedDomains="${AUTH_ALLOWED_DOMAINS:-}" \
                adminEmails="${AUTH_ADMIN_EMAILS:-}" \
+               googleClientId="${AUTH_GOOGLE_ID:-}" \
+               googleClientSecret="${AUTH_GOOGLE_SECRET:-}" \
+               allowDevLogin="${ALLOW_DEV_LOGIN:-auto}" \
+               approvalRequired="${PLAYGROUND_APPROVAL_REQUIRED:-false}" \
+               approvalEmail="${PLAYGROUND_APPROVAL_EMAIL:-}" \
+               approvalAuto="${PLAYGROUND_APPROVAL_AUTO:-}" \
+               smtpHost="${PLAYGROUND_SMTP_HOST:-}" \
+               smtpPort="${PLAYGROUND_SMTP_PORT:-587}" \
+               smtpUser="${PLAYGROUND_SMTP_USER:-}" \
+               smtpPassword="${PLAYGROUND_SMTP_PASSWORD:-}" \
   --query "properties.outputs" -o json > "$ROOT/infra/last-deployment.json"
 
 WEB_URL=$(python3 -c "import json; print(json.load(open('$ROOT/infra/last-deployment.json'))['webUrl']['value'])")

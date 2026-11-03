@@ -43,6 +43,12 @@ Enterprises adopting generative AI tend to end up with the same four problems: m
 
 **My Work** (`Home → My work`, and a strip at the top of the console) shows what the signed-in person did, from their own ledger rows only: the notebooks they opened and ran with the time spent in each, the blueprints they ran and how those runs ended, time per feature, cost per day, models and conversations, estimated time saved, and the budget they have left this month (cap, spent, forecast, per-day allowance, department pool). It needs no directory or Work IQ access. Admins and champions can switch the view to any colleague. API: `GET /v1/me/work?days=30[&user_id=]`, `GET /v1/me/people`.
 
+**Google sign-in and approvals.** Set `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` and the sign-in page offers Google. With `PLAYGROUND_APPROVAL_REQUIRED=true`, a new account is held as pending, an access request is e-mailed to `PLAYGROUND_APPROVAL_EMAIL` with a signed 14-day link to approve or reject (and a role), the request also shows in the bell and under Admin → Users, and the person is e-mailed the decision. Mail goes through any SMTP server (`PLAYGROUND_SMTP_*`; for Gmail use smtp.gmail.com, port 587 and an app password).
+
+**App analytics** (`Operate → App analytics`, admins and champions): every page view is a hit (path, time, browser, device, and who when signed in; anonymous visitors by a first-party cookie), plus every sign-in and held sign-in. It shows views and visitors per day, top pages, the most active people, the hours people use the app, devices and browsers, referrers and the sign-in log.
+
+**Updating a running deployment** without touching the database or secrets: `infra/update.sh <resource-group> [prefix]` builds both images, rolls them out and sets only the settings you pass (see the header of the script).
+
 ## What is in the box
 
 The application is organised into seven sections, laid out the way a cloud console is.

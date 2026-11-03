@@ -12,6 +12,7 @@ from app.db import SessionLocal, init_db
 from app.evals import ensure_system_suites, start_scheduler
 from app.governance import seed_defaults
 from app.routers import (
+    access,
     admin,
     adoption,
     blueprints,
@@ -69,6 +70,7 @@ app.include_router(chat.router)
 app.include_router(conversations.router)
 app.include_router(usage.router)
 app.include_router(me.router)
+app.include_router(access.router)
 app.include_router(route.router)
 app.include_router(admin.router)
 app.include_router(admin.alerts_router)

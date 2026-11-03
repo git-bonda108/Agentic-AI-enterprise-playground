@@ -33,9 +33,22 @@ export function LoginPanel({
       <h2 className="text-2xl font-semibold tracking-tight">Sign in</h2>
       <p className="mt-1 text-sm text-muted-foreground">Use your organization account. Every session is governed, metered and auditable.</p>
 
-      {error ? (
+      {error === "pending" ? (
+        <div role="status" className="mt-4 rounded-lg border border-brand-amber/40 bg-brand-amber/10 px-3 py-2.5 text-sm">
+          <p className="font-medium">Your access request has been sent</p>
+          <p className="mt-0.5 text-muted-foreground">An administrator has been e-mailed to approve your account. You will get an e-mail when it is approved; then sign in again with the same account.</p>
+        </div>
+      ) : error === "rejected" ? (
         <p role="alert" className="mt-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          Sign-in did not complete ({error}). Try again.
+          Your access request was not approved. Contact your administrator if you think this is a mistake.
+        </p>
+      ) : error === "AccessDenied" ? (
+        <p role="alert" className="mt-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          This account is not allowed to sign in here. Use your organization account.
+        </p>
+      ) : error ? (
+        <p role="alert" className="mt-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          Sign-in did not complete ({error === "unavailable" ? "the service is starting up" : error}). Try again.
         </p>
       ) : null}
 

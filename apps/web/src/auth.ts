@@ -3,7 +3,9 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
 import Okta from "next-auth/providers/okta";
+import { cookies, headers } from "next/headers";
 import { DEV_PASSWORD, findDevUser, type Role } from "@/lib/users";
+import { apiInternal, VISITOR_COOKIE, type AccessResult } from "@/lib/api-internal";
 
 declare module "next-auth" {
   interface Session {
@@ -27,7 +29,7 @@ const oidcConfigured = Boolean(process.env.AUTH_OIDC_ISSUER && process.env.AUTH_
 /** Single sign-on providers available on this deployment, in the order the sign-in page shows them. */
 export const ssoProviders: { id: string; name: string }[] = [
   ...(entraConfigured ? [{ id: "microsoft-entra-id", name: "Microsoft Entra ID" }] : []),
-  ...(googleConfigured ? [{ id: "google", name: "Google Workspace" }] : []),
+  ...(googleConfigured ? [{ id: "google", name: "Google" }] : []),
   ...(oktaConfigured ? [{ id: "okta", name: "Okta" }] : []),
   ...(oidcConfigured ? [{ id: "oidc", name: process.env.AUTH_OIDC_NAME || "Company sign-in" }] : []),
 ];
@@ -115,14 +117,37 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       : []),
   ],
   callbacks: {
-    signIn({ user, account }) {
+    async signIn({ user, account }) {
       // Seeded pilot accounts are checked by the credentials provider; single sign-on accounts by the allow-list.
-      if (account?.provider === "dev") return true;
-      return ssoAllowed(user.email);
+      const provider = account?.provider ?? "dev";
+      if (provider !== "dev" && !ssoAllowed(user.email)) return false;
+      // Then the API decides: it keys people by e-mail (single sign-on hands out a new random id on every sign-in),
+      // records the sign-in for App analytics and, when approvals are on, parks new people as pending and e-mails the approver.
+      const identity = provider === "dev" ? { role: user.role ?? "explorer", department: user.department ?? "General" } : ssoIdentity(user.email);
+      let userAgent = "";
+      let visitorId: string | undefined;
+      try {
+        userAgent = (await headers()).get("user-agent") ?? "";
+        visitorId = (await cookies()).get(VISITOR_COOKIE)?.value;
+      } catch {
+        // Outside a request (never in practice): analytics just lose the browser details.
+      }
+      const res = await apiInternal<AccessResult>("/v1/access/sign-in", {
+        method: "POST",
+        body: { id: user.id ?? "", email: user.email ?? "", name: user.name ?? "", provider, ...identity, user_agent: userAgent.slice(0, 400), visitor_id: visitorId },
+      });
+      if (!res.ok || !res.data) return provider === "dev" ? true : "/login?error=unavailable";
+      if (res.data.status === "pending") return "/login?error=pending";
+      if (res.data.status === "rejected") return "/login?error=rejected";
+      user.id = res.data.id;
+      user.role = res.data.role;
+      user.department = res.data.department;
+      return true;
     },
     jwt({ token, user, account }) {
       const claims = token as typeof token & AppClaims;
       if (user) {
+        if (user.id) claims.sub = user.id;
         const fromSso = account?.provider && account.provider !== "dev" ? ssoIdentity(user.email) : null;
         claims.role = user.role ?? fromSso?.role ?? "explorer";
         claims.department = user.department ?? fromSso?.department ?? "General";

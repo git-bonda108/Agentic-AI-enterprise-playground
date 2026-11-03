@@ -100,6 +100,35 @@ param groqApiKey string = ''
 @description('Fernet key that encrypts personal provider keys at rest (python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"). Required.')
 param keyEncryptionKey string
 
+@description('Google OAuth client id (Google Cloud console, OAuth client of type Web application). Leave empty when not used.')
+param googleClientId string = ''
+
+@secure()
+@description('Google OAuth client secret.')
+param googleClientSecret string = ''
+
+@description('Seeded pilot accounts on the sign-in page: auto (only when no single sign-on is configured), true or false.')
+@allowed(['auto', 'true', 'false'])
+param allowDevLogin string = 'auto'
+
+@description('When true, new single sign-on accounts wait for an administrator to approve them.')
+param approvalRequired bool = false
+
+@description('Comma-separated addresses that receive access requests by e-mail (and are approved automatically).')
+param approvalEmail string = ''
+
+@description('Further addresses or @domains approved without a request, comma separated.')
+param approvalAuto string = ''
+
+@description('SMTP server for access-request e-mails, for example smtp.gmail.com. Empty keeps requests in the app only.')
+param smtpHost string = ''
+param smtpPort int = 587
+@description('SMTP user, for Gmail the sending Gmail address.')
+param smtpUser string = ''
+@secure()
+@description('SMTP password, for Gmail an app password (myaccount.google.com/apppasswords).')
+param smtpPassword string = ''
+
 @description('Minimum replicas for the API. 1 keeps the canary scheduler and checkpoints warm.')
 param apiMinReplicas int = 1
 
@@ -256,7 +285,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
         { name: 'database-url', value: postgresUrl }
         { name: 'internal-key', value: internalKey }
         { name: 'key-encryption-key', value: keyEncryptionKey }
-      ], map(presentProviderKeys, k => { name: k.secret, value: k.value }))
+      ], concat(map(presentProviderKeys, k => { name: k.secret, value: k.value }), empty(smtpPassword) ? [] : [{ name: 'smtp-password', value: smtpPassword }]))
     }
     template: {
       containers: [{
@@ -272,7 +301,16 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
           { name: 'PLAYGROUND_SANDBOX_ENDPOINT', value: sessionsPool.properties.poolManagementEndpoint }
           { name: 'PLAYGROUND_CHECKPOINT_PATH', value: '/data/checkpoints.db' }
           { name: 'PLAYGROUND_KEY_ENCRYPTION_KEY', secretRef: 'key-encryption-key' }
-        ], map(presentProviderKeys, k => { name: k.env, secretRef: k.secret }))
+          { name: 'PLAYGROUND_APP_NAME', value: 'WNS Agentic AI Playground' }
+          { name: 'PLAYGROUND_PUBLIC_URL', value: 'https://${prefix}-web.${environmentAca.properties.defaultDomain}' }
+          { name: 'PLAYGROUND_APPROVAL_REQUIRED', value: approvalRequired ? 'true' : 'false' }
+          { name: 'PLAYGROUND_APPROVAL_EMAIL', value: approvalEmail }
+          { name: 'PLAYGROUND_APPROVAL_AUTO', value: approvalAuto }
+          { name: 'PLAYGROUND_SMTP_HOST', value: smtpHost }
+          { name: 'PLAYGROUND_SMTP_PORT', value: string(smtpPort) }
+          { name: 'PLAYGROUND_SMTP_USER', value: smtpUser }
+          { name: 'PLAYGROUND_SMTP_FROM', value: smtpUser }
+        ], concat(map(presentProviderKeys, k => { name: k.env, secretRef: k.secret }), empty(smtpPassword) ? [] : [{ name: 'PLAYGROUND_SMTP_PASSWORD', secretRef: 'smtp-password' }]))
         probes: [
           { type: 'Liveness', httpGet: { path: '/health', port: 8000 }, periodSeconds: 30, timeoutSeconds: 5, initialDelaySeconds: 15, failureThreshold: 3 }
           { type: 'Readiness', httpGet: { path: '/health', port: 8000 }, periodSeconds: 10, timeoutSeconds: 5, initialDelaySeconds: 5 }
@@ -298,7 +336,7 @@ resource web 'Microsoft.App/containerApps@2024-03-01' = {
         { name: 'acr-password', value: registry.listCredentials().passwords[0].value }
         { name: 'auth-secret', value: authSecret }
         { name: 'internal-key', value: internalKey }
-      ], concat(empty(entraClientSecret) ? [] : [{ name: 'entra-client-secret', value: entraClientSecret }], empty(oidcClientSecret) ? [] : [{ name: 'oidc-client-secret', value: oidcClientSecret }]))
+      ], concat(empty(entraClientSecret) ? [] : [{ name: 'entra-client-secret', value: entraClientSecret }], empty(oidcClientSecret) ? [] : [{ name: 'oidc-client-secret', value: oidcClientSecret }], empty(googleClientSecret) ? [] : [{ name: 'google-client-secret', value: googleClientSecret }]))
     }
     template: {
       containers: [{
@@ -310,7 +348,7 @@ resource web 'Microsoft.App/containerApps@2024-03-01' = {
           { name: 'AUTH_TRUST_HOST', value: 'true' }
           { name: 'PLAYGROUND_API_URL', value: 'https://${prefix}-api.internal.${environmentAca.properties.defaultDomain}' }
           { name: 'PLAYGROUND_INTERNAL_KEY', secretRef: 'internal-key' }
-          { name: 'ALLOW_DEV_LOGIN', value: environment == 'pilot' && empty(entraClientId) && empty(oidcIssuer) ? 'true' : 'false' }
+          { name: 'ALLOW_DEV_LOGIN', value: allowDevLogin == 'auto' ? (environment == 'pilot' && empty(entraClientId) && empty(oidcIssuer) && empty(googleClientId) ? 'true' : 'false') : allowDevLogin }
           { name: 'AUTH_ALLOWED_DOMAINS', value: allowedDomains }
           { name: 'AUTH_ADMIN_EMAILS', value: adminEmails }
         ], concat(empty(entraClientId) ? [] : [
@@ -322,6 +360,9 @@ resource web 'Microsoft.App/containerApps@2024-03-01' = {
           { name: 'AUTH_OIDC_ID', value: oidcClientId }
           { name: 'AUTH_OIDC_SECRET', secretRef: 'oidc-client-secret' }
           { name: 'AUTH_OIDC_NAME', value: oidcName }
+        ], empty(googleClientId) ? [] : [
+          { name: 'AUTH_GOOGLE_ID', value: googleClientId }
+          { name: 'AUTH_GOOGLE_SECRET', secretRef: 'google-client-secret' }
         ]))
         // The health route pings the API; give the probe more than the one-second default so a slow API never restarts the web app.
         probes: [{ type: 'Liveness', httpGet: { path: '/api/health', port: 3000 }, periodSeconds: 30, timeoutSeconds: 5, initialDelaySeconds: 10, failureThreshold: 3 }]

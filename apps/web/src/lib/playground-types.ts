@@ -135,7 +135,7 @@ export type Breakdown = {
 };
 
 export type AlertItem = {
-  id: string; scope: string; key: string; label: string; threshold: number; period: string; spend_usd: number; cap_usd: number; kind?: "budget" | "canary"; message?: string; acknowledged: boolean; created_at: string;
+  id: string; scope: string; key: string; label: string; threshold: number; period: string; spend_usd: number; cap_usd: number; kind?: "budget" | "canary" | "access"; message?: string; acknowledged: boolean; created_at: string;
 };
 
 export type EvalCase = { id: string; name?: string; input: Record<string, unknown>; resume?: unknown; expect: Record<string, unknown>; from_run_id?: string };
@@ -314,5 +314,22 @@ export type MyWork = {
   outcomes: Record<string, number>;
   assets: { knowledge_spaces: number; custom_agents: number; eval_runs: number; showcase_items: number };
   recent: { at: string; feature: string; what: string; model: string; status: string; cost_usd: number; tokens: number; href: string | null }[];
+  method: string;
+};
+
+/** GET /v1/analytics/summary: hits on the web app itself. */
+export type AppAnalytics = {
+  days: number;
+  totals: { views: number; visitors: number; signed_in_visitors: number; anonymous_visitors: number; sign_ins: number; people_signed_in: number; blocked_sign_ins: number; new_people: number; pending_approvals: number; views_per_visitor: number };
+  by_day: { day: string; views: number; visitors: number; sign_ins: number }[];
+  weekly_visitors: { week: string; visitors: number }[];
+  by_hour: { hour: number; views: number }[];
+  top_pages: { path: string; views: number; visitors: number; last_at: string | null }[];
+  top_people: { user_id: string; name: string; email: string; department: string; views: number; days: number; pages: number; last_at: string | null }[];
+  browsers: { name: string; views: number }[];
+  systems: { name: string; views: number }[];
+  devices: { name: string; views: number }[];
+  referrers: { name: string; views: number }[];
+  recent_sign_ins: { at: string; name: string; email: string; provider: string; outcome: string }[];
   method: string;
 };
