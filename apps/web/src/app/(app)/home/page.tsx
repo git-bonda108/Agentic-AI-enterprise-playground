@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { auth } from "@/auth";
 import { apiGet } from "@/lib/api-server";
-import type { UsageSummary } from "@/lib/playground-types";
+import type { MyWork, UsageSummary } from "@/lib/playground-types";
+import { MyWorkStrip } from "@/components/home/my-work-strip";
 import { Greeting } from "@/components/home/greeting";
 import { StatCards } from "@/components/home/stat-cards";
 import { HoursTiles } from "@/components/home/hours-tiles";
@@ -24,7 +25,7 @@ function SectionHeading({ title, href, action }: { title: string; href: string; 
 }
 
 export default async function HomePage() {
-  const [session, summary] = await Promise.all([auth(), apiGet<UsageSummary>("/v1/usage/summary?days=7")]);
+  const [session, summary, work] = await Promise.all([auth(), apiGet<UsageSummary>("/v1/usage/summary?days=7"), apiGet<MyWork>("/v1/me/work?days=7")]);
   const name = session?.user?.name ?? "there";
   return (
     <div className="mx-auto max-w-7xl space-y-8">
@@ -36,7 +37,15 @@ export default async function HomePage() {
         <span className="rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground">{session?.user?.department} · {session?.user?.role}</span>
       </div>
 
-      <StatCards summary={summary} />
+      {work && <MyWorkStrip work={work} />}
+
+      {/* Organization cards only for leaders; everyone else gets their own numbers in the strip above. */}
+      {(!summary || summary.scope === "organization" || !work) && (
+        <div className="space-y-3">
+          {summary?.scope === "organization" && <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Organization, last 7 days</h2>}
+          <StatCards summary={summary} />
+        </div>
+      )}
       <HoursTiles hours={summary?.hours} />
       <GatewayHero />
 

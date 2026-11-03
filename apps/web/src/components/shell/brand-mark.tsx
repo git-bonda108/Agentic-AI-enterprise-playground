@@ -1,4 +1,24 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { BRAND } from "@/lib/brand";
+
+/**
+ * The client's logo for white-label editions. Light and dark artwork swap with the theme; `onDark` forces the light-on-dark
+ * artwork for surfaces that are always dark (the sign-in hero). Falls back to the agent-graph mark for the unbranded product.
+ */
+export function BrandLogo({ height = 28, onDark = false, compact = false, className }: { height?: number; onDark?: boolean; compact?: boolean; className?: string }) {
+  const art = compact ? BRAND.mark : BRAND.logo;
+  if (!art) return <BrandMark size={height} className={className} />;
+  const width = Math.round((art.width / art.height) * height);
+  const alt = `${BRAND.clientName ?? BRAND.productName} logo`;
+  if (onDark) return <Image src={art.dark} alt={alt} width={width} height={height} priority className={cn("shrink-0", className)} />;
+  return (
+    <span className={cn("inline-flex shrink-0", className)} style={{ width, height }}>
+      <Image src={art.light} alt={alt} width={width} height={height} priority className="dark:hidden" />
+      <Image src={art.dark} alt={alt} width={width} height={height} priority className="hidden dark:block" />
+    </span>
+  );
+}
 
 /**
  * The brand mark: an agent graph. A bright core node with three satellite agents on an orbit, joined by beams,
@@ -6,6 +26,16 @@ import { cn } from "@/lib/utils";
  * the favicon to the sign-in page, on the brand gradient tile.
  */
 export function BrandMark({ size = 32, className, tile = true }: { size?: number; className?: string; tile?: boolean }) {
+  if (BRAND.mark) {
+    // White-label edition: the client's mark on a white tile, so it reads on both themes.
+    const w = Math.round(size * 0.8);
+    const h = Math.round((BRAND.mark.height / BRAND.mark.width) * w);
+    return (
+      <span className={cn("relative inline-grid shrink-0 place-items-center rounded-[22%] border border-black/5 bg-white shadow-sm", className)} style={{ width: size, height: size }} aria-hidden>
+        <Image src={BRAND.mark.light} alt="" width={w} height={h} />
+      </span>
+    );
+  }
   return (
     <span
       className={cn("relative inline-grid shrink-0 place-items-center rounded-[26%] text-white", tile && "gradient-brand animate-gradient-shift shadow-md shadow-violet-900/30", className)}

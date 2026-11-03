@@ -6,7 +6,8 @@ import { motion } from "framer-motion";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CURRENT_BATCH, NAV } from "@/lib/nav";
-import { BrandMark } from "@/components/shell/brand-mark";
+import { BrandLogo, BrandMark } from "@/components/shell/brand-mark";
+import { BRAND } from "@/lib/brand";
 
 export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const pathname = usePathname();
@@ -19,12 +20,16 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
       )}
     >
       <div className={cn("flex h-14 items-center gap-2.5 border-b border-sidebar-border px-3", collapsed && "justify-center px-0")}>
-        <Link href="/home" className="flex items-center gap-2.5" aria-label="Enterprise AI Playground home">
-          <BrandMark size={32} />
+        <Link href="/home" className="flex min-w-0 items-center gap-2.5" aria-label={`${BRAND.productName} home`}>
+          {BRAND.mark ? (
+            collapsed ? <BrandLogo compact height={14} /> : <BrandLogo compact height={20} />
+          ) : (
+            <BrandMark size={32} />
+          )}
           {!collapsed && (
-            <span className="leading-tight">
-              <span className="block text-[13px] font-semibold tracking-tight">AI Playground</span>
-              <span className="block text-[10px] text-muted-foreground">Enterprise edition</span>
+            <span className={cn("min-w-0 leading-tight", BRAND.mark && "border-l border-sidebar-border pl-2.5")}>
+              <span className="block truncate text-[13px] font-semibold tracking-tight">{BRAND.mark ? BRAND.edition : "AI Playground"}</span>
+              <span className="block truncate text-[10px] text-muted-foreground">{BRAND.mark ? "Enterprise edition" : BRAND.edition}</span>
             </span>
           )}
         </Link>
@@ -74,6 +79,9 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
       </nav>
 
       <div className={cn("border-t border-sidebar-border p-2", collapsed && "flex justify-center")}>
+        {!collapsed && BRAND.clientName && (
+          <p className="px-2 pb-2 text-[10px] leading-snug text-muted-foreground">Licensed to {BRAND.clientName}{BRAND.poweredBy ? <><br />{BRAND.poweredBy}</> : null}</p>
+        )}
         <button
           type="button"
           onClick={onToggle}

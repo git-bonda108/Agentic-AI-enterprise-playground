@@ -75,6 +75,10 @@ PEOPLE = [
 ]
 ACTIVITY = {"u1": 6, "u2": 5, "u3": 4, "u4": 5, "u5": 2, "u6": 2, "u7": 3, "u8": 1, "u9": 3, "u10": 2, "u11": 0, "u12": 0, "u13": 0, "u14": 0}  # sessions per week; real people get none
 MODEL_MIX = ["claude-sonnet-5", "claude-sonnet-5", "claude-haiku-4-5", "claude-haiku-4-5", "claude-haiku-4-5", "gpt-5.6-terra", "deepseek-v4-flash", "claude-opus-5-5"]
+SEED_NOTEBOOKS = [
+    "/v1/notebooks/gallery/hello-playground.ipynb", "/v1/notebooks/gallery/compare-models.ipynb", "/v1/notebooks/gallery/data-with-pandas.ipynb",
+    "/v1/notebooks/gallery/tool-loop.ipynb", "/v1/notebooks/blueprint/doc-reconciliation.ipynb", "/v1/notebooks/blueprint/knowledge-qa.ipynb",
+]
 PROMPTS = [
     "Summarise the travel policy for a new joiner", "Draft a polite reminder to a supplier about an overdue invoice", "Explain the difference between a purchase order and a goods receipt",
     "Rewrite this paragraph for executives", "Give me five interview questions for a data analyst", "What are the risks in this contract clause?",
@@ -119,6 +123,17 @@ def seed_usage(db, users: dict[str, User], days: int = 30) -> int:
                 db.add(UsageEvent(user_id=uid, conversation_id=conv.id, feature="compare" if random.random() < 0.15 else "chat", model=model_id, provider=spec.provider if spec else "unknown", tokens_in=tokens_in, tokens_out=tokens_out, tokens_cached=int(tokens_in * random.choice([0, 0, 0.4])), cost_usd=cost, latency_ms=random.randint(900, 4200), status="ok", routed=routed, routed_tier=spec.tier if (routed and spec) else None, savings_usd=round(cost * 2.2, 6) if routed else 0.0, created_at=t + timedelta(seconds=9)))
                 events += 1
                 t += timedelta(minutes=random.randint(2, 9))
+        # Notebook sessions: the editor heartbeat every few minutes plus a couple of executions, tagged with the notebook
+        # path so My Work can say which notebooks each person used and for how long.
+        for _ in range(ACTIVITY[uid] * days // 14):
+            path = random.choice(SEED_NOTEBOOKS)
+            t = (now - timedelta(days=random.uniform(0.2, days))).replace(hour=random.choice([10, 11, 14, 15]), minute=random.randint(0, 59))
+            for beat in range(random.randint(3, 9)):
+                db.add(UsageEvent(user_id=uid, feature="notebook", model="editor-browser", provider="playground", status="ok", resource=path, created_at=t + timedelta(minutes=3 * beat)))
+                events += 1
+            for _run in range(random.randint(1, 3)):
+                db.add(UsageEvent(user_id=uid, feature="notebook", model="sandbox", provider="local", latency_ms=random.randint(800, 6000), status="ok" if random.random() < 0.9 else "error", resource=path, created_at=t + timedelta(minutes=random.randint(2, 20))))
+                events += 1
     db.commit()
     return events
 

@@ -138,6 +138,50 @@
   --sidebar-ring: #8b5cf6;
 }
 
+/* WNS white-label theme (lib/brand.ts sets <html data-brand="wns">). WNS orange #F04E30 replaces the violet accent. */
+html[data-brand="wns"] {
+  --brand-violet: #e0452a;
+  --brand-violet-soft: #c93a1e;
+  --brand-pink: #f97316;
+  --primary: #c93a1e;
+  --ring: #f04e30;
+  --secondary: #fdece8;
+  --secondary-foreground: #8a2512;
+  --accent: #fff1ed;
+  --accent-foreground: #8a2512;
+  --chart-1: #f04e30;
+  --sidebar-primary: #c93a1e;
+  --sidebar-accent: #fdece8;
+  --sidebar-accent-foreground: #8a2512;
+  --sidebar-ring: #f04e30;
+}
+
+html.dark[data-brand="wns"] {
+  --brand-violet: #f04e30;
+  --brand-violet-soft: #ff7a5c;
+  --brand-pink: #fb923c;
+  --primary: #d1401f;
+  --ring: #ff7a5c;
+  --secondary: #241512;
+  --secondary-foreground: #ffd5cb;
+  --accent: #2a1712;
+  --accent-foreground: #ffd5cb;
+  --chart-1: #ff7a5c;
+  --chart-2: #fb923c;
+  --sidebar-primary: #f04e30;
+  --sidebar-accent: #22140f;
+  --sidebar-accent-foreground: #ffd5cb;
+  --sidebar-ring: #ff7a5c;
+}
+
+html[data-brand="wns"] .gradient-brand {
+  background-image: linear-gradient(120deg, #f04e30, #c93a1e, #3a3a3a);
+}
+
+html[data-brand="wns"] .gradient-text {
+  background-image: linear-gradient(92deg, #ff7a5c, #f04e30 55%, #fb923c);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

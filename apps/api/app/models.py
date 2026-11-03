@@ -86,6 +86,7 @@ class UsageEvent(Base):
     savings_usd: Mapped[float] = mapped_column(Float, default=0.0)
     run_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     blueprint_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    resource: Mapped[str | None] = mapped_column(String(300), nullable=True)  # what the person worked on, e.g. a notebook path
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
 
 

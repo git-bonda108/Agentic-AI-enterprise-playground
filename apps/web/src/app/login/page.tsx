@@ -3,7 +3,8 @@ import { devLoginAllowed, ssoProviders } from "@/auth";
 import { DEV_USERS } from "@/lib/users";
 import { LoginPanel } from "@/components/shell/login-panel";
 import { BeamField } from "@/components/motion/beam-field";
-import { BrandMark } from "@/components/shell/brand-mark";
+import { BrandLogo } from "@/components/shell/brand-mark";
+import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -17,13 +18,13 @@ export default async function LoginPage({
     <main className="relative grid min-h-screen lg:grid-cols-[1.15fr_1fr]">
       <section className="relative hidden overflow-hidden bg-[#0a0a14] text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div className="absolute inset-0 grid-bg opacity-40" aria-hidden />
-        <div className="absolute -left-32 top-1/3 size-[520px] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,0.35),transparent_60%)] blur-2xl" aria-hidden />
-        <div className="absolute right-[-120px] bottom-[-80px] size-[460px] rounded-full bg-[radial-gradient(circle,rgba(6,182,212,0.28),transparent_60%)] blur-2xl" aria-hidden />
-        <header className="relative flex items-center gap-3">
-          <BrandMark size={40} />
-          <div>
-            <p className="text-sm font-medium tracking-wide text-white/90">Enterprise AI Playground</p>
-            <p className="text-xs text-white/50">Governed. Multi-model. Agentic.</p>
+        <div className="absolute -left-32 top-1/3 size-[520px] rounded-full blur-2xl" style={{ background: `radial-gradient(circle, ${BRAND.glow[0]}, transparent 60%)` }} aria-hidden />
+        <div className="absolute right-[-120px] bottom-[-80px] size-[460px] rounded-full blur-2xl" style={{ background: `radial-gradient(circle, ${BRAND.glow[1]}, transparent 60%)` }} aria-hidden />
+        <header className="relative flex items-center gap-4">
+          <BrandLogo height={BRAND.logo ? 64 : 40} onDark />
+          <div className={BRAND.logo ? "border-l border-white/15 pl-4" : undefined}>
+            <p className="text-sm font-medium tracking-wide text-white/90">{BRAND.logo ? BRAND.edition : BRAND.productName}</p>
+            <p className="text-xs text-white/50">{BRAND.tagline}</p>
           </div>
         </header>
         <div className="relative">

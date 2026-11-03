@@ -53,8 +53,10 @@ def _aware(dt: datetime) -> datetime:
     return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
-def session_hours(events: list[UsageEvent]) -> dict[str, dict[str, float]]:
-    """Returns {user_id: {feature: hours}} from ledger events."""
+def session_hours(events: list[UsageEvent], key=None) -> dict[str, dict[str, float]]:
+    """Returns {user_id: {feature: hours}} from ledger events. `key` groups by something other than the feature,
+    such as the notebook or blueprint an event belongs to (My Work uses this)."""
+    key = key or (lambda e: e.feature)
     by_user: dict[str, list[UsageEvent]] = defaultdict(list)
     for e in events:
         by_user[e.user_id].append(e)
@@ -67,7 +69,7 @@ def session_hours(events: list[UsageEvent]) -> dict[str, dict[str, float]]:
         hours = span.total_seconds() / 3600
         counts: dict[str, int] = defaultdict(int)
         for e in session:
-            counts[e.feature] += 1
+            counts[key(e)] += 1
         total = sum(counts.values())
         for feature, n in counts.items():
             out[uid][feature] += hours * n / total

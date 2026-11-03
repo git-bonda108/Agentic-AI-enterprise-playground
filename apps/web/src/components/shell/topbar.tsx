@@ -14,6 +14,7 @@ import { signOutAction } from "@/app/login/actions";
 import { findNavItem } from "@/lib/nav";
 import { ROLE_LABEL, type Role } from "@/lib/users";
 import { cn } from "@/lib/utils";
+import { BRAND } from "@/lib/brand";
 
 export type ShellUser = { name: string; email: string; role: Role; department: string; image?: string | null };
 
@@ -44,7 +45,7 @@ export function Topbar({ user, onOpenSearch }: { user: ShellUser; onOpenSearch: 
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-md">
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm">
-        <Link href="/home" className="text-muted-foreground hover:text-foreground">Playground</Link>
+        <Link href="/home" className="text-muted-foreground hover:text-foreground">{BRAND.shortName}</Link>
         {match && (
           <>
             <ChevronRight className="size-3.5 text-muted-foreground/60" />

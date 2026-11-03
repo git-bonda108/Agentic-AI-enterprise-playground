@@ -142,7 +142,7 @@ def nb_execute(body: NotebookExecuteBody, user: User = Depends(current_user), db
         raise HTTPException(status_code=400, detail="Give a notebook path or cells")
     cells = body.cells if body.cells is not None else [c["source"] if isinstance(c["source"], str) else "".join(c["source"]) for c in _notebook_by_path(body.path or "", user, db)["cells"] if c["cell_type"] == "code"]
     result = execute_notebook(cells, _sandbox_env(user), user.id, timeout=body.timeout)
-    db.add(UsageEvent(user_id=user.id, feature="notebook", model="sandbox", provider=result["backend"], latency_ms=result["ms"], status="ok" if result["ok"] else "error"))
+    db.add(UsageEvent(user_id=user.id, feature="notebook", model="sandbox", provider=result["backend"], latency_ms=result["ms"], status="ok" if result["ok"] else "error", resource=body.path))
     db.commit()
     return result
 
@@ -170,7 +170,7 @@ class HeartbeatBody(BaseModel):
 @router.post("/v1/notebooks/heartbeat", status_code=202)
 def nb_heartbeat(body: HeartbeatBody, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     """Editor activity for the adoption clock: one zero-cost ledger row every few minutes while a notebook is open."""
-    db.add(UsageEvent(user_id=user.id, feature="notebook", model=f"editor-{body.mode}", provider="playground", status="ok"))
+    db.add(UsageEvent(user_id=user.id, feature="notebook", model=f"editor-{body.mode}", provider="playground", status="ok", resource=body.path))
     db.commit()
     return {"recorded": True}
 

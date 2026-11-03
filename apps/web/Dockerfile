@@ -13,7 +13,9 @@ COPY package.json package-lock.json ./
 COPY packages ./packages
 COPY apps/web ./apps/web
 # The notebook runtime is built into apps/web/public/jupyterlite before this image is built (CI and deploy.sh do it).
-ENV NEXT_TELEMETRY_DISABLED=1
+# White-label edition baked into the bundle (see apps/web/src/lib/brand.ts): wns, or default for the unbranded product.
+ARG NEXT_PUBLIC_BRAND=wns
+ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_BRAND=$NEXT_PUBLIC_BRAND
 RUN npm run build -w apps/web
 
 FROM node:22-alpine AS runtime

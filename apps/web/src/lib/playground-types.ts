@@ -281,3 +281,38 @@ export type AdoptionSummary = { days: number; department: string | null; since: 
 export type DocGuideMeta = { slug: string; file: string; title: string; section: string; summary: string; page: string; page_label: string; minutes: number; words: number; headings: { text: string; id: string }[] };
 export type DocGuide = DocGuideMeta & { markdown: string; prev: { slug: string; title: string } | null; next: { slug: string; title: string } | null; files: Record<string, string> };
 export type DocSearchHit = { slug: string; title: string; section: string; anchor: string; snippet: string; score: number };
+
+/** GET /v1/me/work: one person's notebooks, blueprints, hours, cost and remaining budget. */
+export type MyWork = {
+  person: { id: string; name: string; email: string; role: string; department: string };
+  days: number;
+  since: string;
+  budget: {
+    period: string;
+    monthly_cap_usd: number;
+    cap_source: "personal" | "default";
+    spent_month_usd: number;
+    remaining_usd: number | null;
+    used_pct: number | null;
+    forecast_month_usd: number;
+    days_left: number;
+    daily_allowance_usd: number | null;
+    status: "ok" | "warning" | "critical" | "exhausted" | "uncapped";
+    department: { name: string; cap_usd: number; spent_usd: number; remaining_usd: number } | null;
+  };
+  totals: {
+    cost_usd: number; tokens: number; requests: number; errors: number; blocked: number; hours: number; sessions: number; active_days: number;
+    savings_usd: number; outcomes: number; hours_saved: number; notebooks: number; blueprints: number; runs: number; conversations: number;
+  };
+  features: { feature: string; label: string; hours: number; cost_usd: number; requests: number; tokens: number }[];
+  by_day: { day: string; cost_usd: number; requests: number; tokens: number }[];
+  notebooks: { path: string; title: string; kind: string; opens: number; executions: number; errors: number; hours: number; last_used_at: string | null; href: string }[];
+  notebook_totals: { count: number; hours: number; executions: number; model_calls: number; cost_usd: number };
+  blueprints: { blueprint_id: string; name: string; runs: number; completed: number; failed: number; waiting_review: number; in_progress: number; cost_usd: number; tokens: number; hours: number; last_run_at: string | null; href: string }[];
+  conversations: { id: string; title: string; model: string; cost_usd: number; requests: number; updated_at: string; href: string }[];
+  models: { model: string; provider: string; requests: number; tokens: number; cost_usd: number }[];
+  outcomes: Record<string, number>;
+  assets: { knowledge_spaces: number; custom_agents: number; eval_runs: number; showcase_items: number };
+  recent: { at: string; feature: string; what: string; model: string; status: string; cost_usd: number; tokens: number; href: string | null }[];
+  method: string;
+};

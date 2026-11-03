@@ -5,7 +5,8 @@ import { Building2, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { devSignIn, ssoSignIn } from "@/app/login/actions";
 import { ROLE_LABEL, type DevUser } from "@/lib/users";
-import { BrandMark } from "@/components/shell/brand-mark";
+import { BrandLogo } from "@/components/shell/brand-mark";
+import { BRAND } from "@/lib/brand";
 
 export function LoginPanel({
   next,
@@ -26,8 +27,8 @@ export function LoginPanel({
       className="w-full max-w-md"
     >
       <div className="mb-8 flex items-center gap-3 lg:hidden">
-        <BrandMark size={36} />
-        <span className="font-medium">Enterprise AI Playground</span>
+        <BrandLogo height={36} />
+        <span className="font-medium">{BRAND.productName}</span>
       </div>
       <h2 className="text-2xl font-semibold tracking-tight">Sign in</h2>
       <p className="mt-1 text-sm text-muted-foreground">Use your organization account. Every session is governed, metered and auditable.</p>

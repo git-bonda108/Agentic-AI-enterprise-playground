@@ -27,6 +27,7 @@ from app.routers import (
     knowledge,
     lowcode,
     mcp,
+    me,
     models,
     openai_compat,
     repos,
@@ -67,6 +68,7 @@ app.include_router(models.router)
 app.include_router(chat.router)
 app.include_router(conversations.router)
 app.include_router(usage.router)
+app.include_router(me.router)
 app.include_router(route.router)
 app.include_router(admin.router)
 app.include_router(admin.alerts_router)

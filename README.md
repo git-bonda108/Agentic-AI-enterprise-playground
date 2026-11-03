@@ -37,6 +37,12 @@ Enterprises adopting generative AI tend to end up with the same four problems: m
 | Community | A showcase with outcomes, likes and comments, challenges judged by the evaluation engine, twelve evidence-based achievements, and leaderboards by person and department. |
 | Adoption | Hours per feature from ledger sessions, cost per outcome, estimated hours saved with visible assumptions, an ROI matrix by department, and a digest written by a platform agent. |
 
+## White-label editions and My Work
+
+**White label.** The web app is branded per client from one file, `apps/web/src/lib/brand.ts`, with the artwork in `apps/web/public/brands/<id>/`. This build ships the **WNS edition**: the WNS logo in the sidebar and on sign-in (light and dark artwork), WNS orange as the accent colour, the WNS favicon, and "WNS Agentic AI Playground" in every page title. The edition is chosen at build time with `NEXT_PUBLIC_BRAND` (`wns` by default; `default` for the unbranded product; the web Dockerfile takes it as a build argument). Adding a client is a new entry in `brand.ts`, a folder of logos and, optionally, a colour block keyed on `html[data-brand="<id>"]` in `globals.css`.
+
+**My Work** (`Home → My work`, and a strip at the top of the console) shows what the signed-in person did, from their own ledger rows only: the notebooks they opened and ran with the time spent in each, the blueprints they ran and how those runs ended, time per feature, cost per day, models and conversations, estimated time saved, and the budget they have left this month (cap, spent, forecast, per-day allowance, department pool). It needs no directory or Work IQ access. Admins and champions can switch the view to any colleague. API: `GET /v1/me/work?days=30[&user_id=]`, `GET /v1/me/people`.
+
 ## What is in the box
 
 The application is organised into seven sections, laid out the way a cloud console is.

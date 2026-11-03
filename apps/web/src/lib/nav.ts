@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BookMarked,
+  BookMarked, UserRound,
   LayoutDashboard, Compass, Hammer, FlaskConical, Activity, Users, ShieldCheck,
   Boxes, Blocks, Layers, Cloud, Plug, Sparkles, MessagesSquare, Bot, NotebookPen,
   BookOpen, Database, ClipboardCheck, Radar, Play, Waypoints, Coins, TrendingUp,
@@ -28,6 +28,7 @@ export const NAV: NavSection[] = [
     title: "Home", icon: LayoutDashboard, href: "/home",
     items: [
       { title: "Console", href: "/home", icon: LayoutDashboard, batch: 0, blurb: "Credits, spend, tokens, models and where to start." },
+      { title: "My work", href: "/home/my-work", icon: UserRound, batch: 0, blurb: "Your notebooks, blueprints, time, cost and the budget you have left: only your own work." },
       { title: "Documentation", href: "/docs", icon: BookMarked, batch: 0, blurb: "Every guide, page how-to and the API reference, searchable inside the playground." },
     ],
   },
