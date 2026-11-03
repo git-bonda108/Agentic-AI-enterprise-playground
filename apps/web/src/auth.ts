@@ -28,7 +28,7 @@ const oidcConfigured = Boolean(process.env.AUTH_OIDC_ISSUER && process.env.AUTH_
 
 /** Single sign-on providers available on this deployment, in the order the sign-in page shows them. */
 export const ssoProviders: { id: string; name: string }[] = [
-  ...(entraConfigured ? [{ id: "microsoft-entra-id", name: "Microsoft Entra ID" }] : []),
+  ...(entraConfigured ? [{ id: "microsoft-entra-id", name: process.env.AUTH_MICROSOFT_ENTRA_ID_NAME || "Microsoft (work account)" }] : []),
   ...(googleConfigured ? [{ id: "google", name: "Google" }] : []),
   ...(oktaConfigured ? [{ id: "okta", name: "Okta" }] : []),
   ...(oidcConfigured ? [{ id: "oidc", name: process.env.AUTH_OIDC_NAME || "Company sign-in" }] : []),
@@ -72,7 +72,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           MicrosoftEntraID({
             clientId: process.env.AUTH_MICROSOFT_ENTRA_ID_ID,
             clientSecret: process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET,
-            issuer: process.env.AUTH_MICROSOFT_ENTRA_ID_ISSUER,
+            // Empty means .../common/v2.0: any organisation's Microsoft 365 account (WNS included), each tenant validated by Auth.js.
+            issuer: process.env.AUTH_MICROSOFT_ENTRA_ID_ISSUER || undefined,
+            // Work accounts often carry no `email` claim, only preferred_username (the UPN); and the default profile puts the
+            // Graph photo into the session cookie, which can push it past the browser's size limit.
+            profile(p) {
+              const email = String(p.email ?? p.preferred_username ?? p.upn ?? "").toLowerCase();
+              return { id: String(p.sub), name: String(p.name ?? email), email, image: null };
+            },
           }),
         ]
       : []),

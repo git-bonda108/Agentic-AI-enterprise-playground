@@ -6,6 +6,8 @@
 #
 # Optional settings (environment variables; anything left unset keeps its current value):
 #   AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET        Google sign-in (OAuth client of type Web application)
+#   AUTH_MICROSOFT_ENTRA_ID_ID, AUTH_MICROSOFT_ENTRA_ID_SECRET   Microsoft sign-in for any organisation's work account (app registration, multitenant)
+#   AUTH_MICROSOFT_ENTRA_ID_ISSUER            optional: https://login.microsoftonline.com/<tenant-id>/v2.0 to allow one organisation only
 #   AUTH_ADMIN_EMAILS                         comma-separated e-mails that become admins on first sign-in
 #   AUTH_ALLOWED_DOMAINS                      comma-separated domains allowed to sign in (empty: any Google account)
 #   ALLOW_DEV_LOGIN                           true | false: the seeded pilot accounts on the sign-in page (false when Google is set, unless given)
@@ -45,6 +47,7 @@ fi
 say "2/4 secrets"
 [[ -n "${PLAYGROUND_SMTP_PASSWORD:-}" ]] && az containerapp secret set -n "$API_APP" -g "$RG" --secrets "smtp-password=$PLAYGROUND_SMTP_PASSWORD" --output none
 [[ -n "${AUTH_GOOGLE_SECRET:-}" ]] && az containerapp secret set -n "$WEB_APP" -g "$RG" --secrets "google-client-secret=$AUTH_GOOGLE_SECRET" --output none
+[[ -n "${AUTH_MICROSOFT_ENTRA_ID_SECRET:-}" ]] && az containerapp secret set -n "$WEB_APP" -g "$RG" --secrets "entra-client-secret=$AUTH_MICROSOFT_ENTRA_ID_SECRET" --output none
 
 api_env=("PLAYGROUND_PUBLIC_URL=https://$WEB_FQDN" "PLAYGROUND_APP_NAME=${PLAYGROUND_APP_NAME:-WNS Agentic AI Playground}")
 for v in PLAYGROUND_APPROVAL_REQUIRED PLAYGROUND_APPROVAL_EMAIL PLAYGROUND_APPROVAL_AUTO PLAYGROUND_SMTP_HOST PLAYGROUND_SMTP_PORT PLAYGROUND_SMTP_USER; do
@@ -56,9 +59,12 @@ done
 web_env=()
 [[ -n "${AUTH_GOOGLE_ID:-}" ]] && web_env+=("AUTH_GOOGLE_ID=$AUTH_GOOGLE_ID")
 [[ -n "${AUTH_GOOGLE_SECRET:-}" ]] && web_env+=("AUTH_GOOGLE_SECRET=secretref:google-client-secret")
+[[ -n "${AUTH_MICROSOFT_ENTRA_ID_ID:-}" ]] && web_env+=("AUTH_MICROSOFT_ENTRA_ID_ID=$AUTH_MICROSOFT_ENTRA_ID_ID")
+[[ -n "${AUTH_MICROSOFT_ENTRA_ID_SECRET:-}" ]] && web_env+=("AUTH_MICROSOFT_ENTRA_ID_SECRET=secretref:entra-client-secret")
+[[ -n "${AUTH_MICROSOFT_ENTRA_ID_ISSUER:-}" ]] && web_env+=("AUTH_MICROSOFT_ENTRA_ID_ISSUER=$AUTH_MICROSOFT_ENTRA_ID_ISSUER")
 for v in AUTH_ADMIN_EMAILS AUTH_ALLOWED_DOMAINS; do [[ -n "${!v:-}" ]] && web_env+=("$v=${!v}"); done
 if [[ -n "${ALLOW_DEV_LOGIN:-}" ]]; then web_env+=("ALLOW_DEV_LOGIN=$ALLOW_DEV_LOGIN")
-elif [[ -n "${AUTH_GOOGLE_ID:-}" ]]; then web_env+=("ALLOW_DEV_LOGIN=false"); fi  # real sign-in replaces the password-less pilot accounts
+elif [[ -n "${AUTH_GOOGLE_ID:-}${AUTH_MICROSOFT_ENTRA_ID_ID:-}" ]]; then web_env+=("ALLOW_DEV_LOGIN=false"); fi  # real sign-in replaces the password-less pilot accounts (they would skip approval)
 
 say "3/4 rolling out the new images"
 az containerapp update -n "$API_APP" -g "$RG" --image "$LOGIN_SERVER/playground-api:$TAG" --set-env-vars "${api_env[@]}" --output none
