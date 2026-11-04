@@ -5,6 +5,7 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
 
+from app.trial import require_downloads
 from app.auth import current_user
 from app.db import get_db
 from app.lowcode import (
@@ -54,6 +55,8 @@ def tracks(blueprint_id: str, user: User = Depends(current_user), db: Session = 
 
 @router.get("/{blueprint_id}/{studio}")
 def artefact(blueprint_id: str, studio: str, download: bool = Query(default=False), user: User = Depends(current_user), db: Session = Depends(get_db)) -> Response:
+    if download:
+        require_downloads(db, user)
     m = _manifest(blueprint_id)
     category = category_for(_entry_like(m))
     slug = m["id"]

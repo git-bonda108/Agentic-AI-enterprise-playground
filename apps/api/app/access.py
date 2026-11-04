@@ -165,7 +165,10 @@ def sign_in(db: Session, *, user_id: str, email: str, name: str, provider: str, 
     if name and user.name != name and provider != "dev":
         user.name = name
 
-    kind = {"approved": "sign_in", "pending": "sign_in_pending"}.get(user.status or "approved", "sign_in_rejected")
+    from app.trial import blocked_for
+
+    trial_block = blocked_for(db, user) if (user.status or "approved") == "approved" else None
+    kind = "sign_in_paused" if trial_block else {"approved": "sign_in", "pending": "sign_in_pending"}.get(user.status or "approved", "sign_in_rejected")
     db.add(PageHit(kind=kind, path="/login", user_id=user.id, email=user.email, provider=provider, **hit))
 
     mailed = False
@@ -176,10 +179,20 @@ def sign_in(db: Session, *, user_id: str, email: str, name: str, provider: str, 
             db.add(Alert(scope="access", key=user.id, label=f"{user.name} requested access", threshold=0, period=now.strftime("%Y-%m"), spend_usd=0.0, cap_usd=0.0, kind="access", message=f"{user.email} signed in with {provider} and is waiting for approval."))
             db.flush()
             mailed = send_mail(approvers(), *request_mail(user))
-    if user.status == "approved":
+    if user.status == "approved" and not trial_block:
         user.last_sign_in_at = now
     db.commit()
-    return {"id": user.id, "email": user.email, "name": user.name, "role": user.role, "department": user.department, "status": user.status, "created": created, "request_mailed": mailed}
+    status = trial_block or user.status  # "paused" / "ended" refuse the sign-in without changing the person's approval
+    return {"id": user.id, "email": user.email, "name": user.name, "role": user.role, "department": user.department, "status": status, "created": created, "request_mailed": mailed}
+
+
+def revoke(db: Session, user: User, by: str) -> User:
+    """Remove an approved person's access. Their work stays; approving them again restores it."""
+    user.status = "revoked"
+    user.approval_decided_at = datetime.now(UTC)
+    user.approval_decided_by = by
+    db.commit()
+    return user
 
 
 def decide(db: Session, user: User, approve: bool, by: str) -> User:

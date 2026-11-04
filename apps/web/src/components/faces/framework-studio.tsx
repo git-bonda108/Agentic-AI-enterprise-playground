@@ -8,6 +8,7 @@ import type { FlavorRun, FrameworkInfo } from "@/lib/playground-types";
 import { Button } from "@/components/ui/button";
 import { Play, Rocket } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DownloadGate } from "@/components/shell/download-gate";
 
 type Option = { id: string; name: string };
 
@@ -62,7 +63,7 @@ export function FrameworkStudio({ frameworks, blueprints, initialBlueprint }: { 
             {blueprints.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
         </label>
-        <a href={`/api/pg/v1/blueprints/${blueprint}/flavor/${framework}/download`} className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-3 font-medium text-primary-foreground" aria-label="Download project zip"><Download className="size-3.5" /> Download project</a>
+        <DownloadGate><a href={`/api/pg/v1/blueprints/${blueprint}/flavor/${framework}/download`} className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-3 font-medium text-primary-foreground" aria-label="Download project zip"><Download className="size-3.5" /> Download project</a></DownloadGate>
         <Button size="sm" variant="outline" onClick={() => void runProject("smoke")} disabled={running !== null} aria-label="Run smoke test"><Play className="size-3.5" /> {running === "smoke" ? "Running…" : "Run smoke test"}</Button>
         <Button size="sm" variant="outline" onClick={() => void runProject("live")} disabled={running !== null} aria-label="Run live in sandbox" title="Installs the SDK into your sandbox and runs agent.py through the gateway with a short-lived token"><Rocket className="size-3.5" /> {running === "live" ? "Installing and running…" : "Run live in sandbox"}</Button>
         {current && <a href={current.docs} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-violet-soft hover:underline">{current.name} docs <ExternalLink className="size-3" /></a>}

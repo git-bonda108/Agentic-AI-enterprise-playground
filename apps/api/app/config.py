@@ -57,6 +57,11 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = ""
+    # Evaluation (trial) controls. These are the starting values; admins change them at runtime under Admin -> Settings.
+    trial_ends_at: str = ""  # YYYY-MM-DD, last day of access (UTC); empty means no end date
+    trial_licensee: str = ""  # shown in the banner, e.g. "WNS"
+    trial_contact: str = ""  # who people contact when the evaluation is paused or ended
+    evaluation_mode: bool = False  # hide project, script and flow downloads from everyone except admins
 
 
 settings = Settings()

@@ -23,7 +23,7 @@ export async function apiInternal<T>(path: string, init: { method?: "GET" | "POS
   }
 }
 
-export type AccessResult = { id: string; email: string; name: string; role: "admin" | "champion" | "builder" | "explorer"; department: string; status: "approved" | "pending" | "rejected" };
+export type AccessResult = { id: string; email: string; name: string; role: "admin" | "champion" | "builder" | "explorer"; department: string; status: "approved" | "pending" | "rejected" | "revoked" | "paused" | "ended" };
 
 /** First-party cookie that counts anonymous visitors in App analytics. */
 export const VISITOR_COOKIE = "pg_vid";

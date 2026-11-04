@@ -5,6 +5,7 @@ import { Cloud, Download, ExternalLink, KeyRound, ListChecks, ServerCog, Termina
 import { CopyButton } from "@/components/playground/copy-button";
 import type { CloudGuide, CloudInfo, GuideStep, SelfHosting } from "@/lib/playground-types";
 import { cn } from "@/lib/utils";
+import { DownloadGate } from "@/components/shell/download-gate";
 
 type Option = { id: string; name: string };
 type Script = CloudInfo & { script: string; filename: string };
@@ -180,7 +181,7 @@ export function CloudStudio({ clouds, modes, frameworks, blueprints, models, sel
               </button>
             ))}
           </div>
-          <a href={`/api/pg/v1/clouds/guide?${guideQuery}`} className="inline-flex h-8 items-center gap-1 rounded-lg border px-3 font-medium hover:bg-muted" aria-label="Download guide as markdown" data-testid="guide-download"><Download className="size-3.5" /> Download guide</a>
+          <DownloadGate><a href={`/api/pg/v1/clouds/guide?${guideQuery}`} className="inline-flex h-8 items-center gap-1 rounded-lg border px-3 font-medium hover:bg-muted" aria-label="Download guide as markdown" data-testid="guide-download"><Download className="size-3.5" /> Download guide</a></DownloadGate>
         </div>
 
         {guide && (
@@ -202,7 +203,7 @@ export function CloudStudio({ clouds, modes, frameworks, blueprints, models, sel
         <h2 id="script-heading" className="flex items-center gap-2 text-lg font-semibold tracking-tight"><TerminalSquare className="size-4 text-brand-cyan" /> Deploy script</h2>
         <p className="mt-1 text-xs text-muted-foreground">The short form of the same deployment for {current?.name}: one script, the pricing unit in its header.</p>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-          <button type="button" onClick={downloadScript} disabled={!script} className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-3 font-medium text-primary-foreground disabled:opacity-50" aria-label="Download deploy script"><Download className="size-3.5" /> Download script</button>
+          <DownloadGate><button type="button" onClick={downloadScript} disabled={!script} className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-3 font-medium text-primary-foreground disabled:opacity-50" aria-label="Download deploy script"><Download className="size-3.5" /> Download script</button></DownloadGate>
           {script && <a href={script.docs} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-violet-soft hover:underline">{script.name} guide <ExternalLink className="size-3" /></a>}
         </div>
         {script && (

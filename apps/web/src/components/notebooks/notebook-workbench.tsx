@@ -6,6 +6,7 @@ import { BookOpen, Download, ExternalLink, Globe, Loader2, Package, Play, Rocket
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useMounted } from "@/lib/use-client-store";
+import { DownloadGate } from "@/components/shell/download-gate";
 
 type Source = { label: string; path: string };
 export type GalleryItem = { slug: string; title: string; blurb: string; category: "Gen AI" | "Agentic AI"; level: "Starter" | "Intermediate" | "Advanced"; minutes: number; tags: string[]; path: string; kind: string; blueprint_id?: string };
@@ -57,7 +58,7 @@ export function NotebookWorkbench({ source, recent, gallery, compute, showGaller
               <button type="button" role="tab" aria-selected={tab === "sandbox"} onClick={() => setTab("sandbox")} className={cn("flex h-7 items-center gap-1 rounded-md px-2.5", tab === "sandbox" && "bg-secondary text-secondary-foreground")}><Terminal className="size-3.5" /> Server sandbox</button>
               <button type="button" aria-expanded={moreCompute} onClick={() => setMoreCompute((v) => !v)} className={cn("flex h-7 items-center gap-1 rounded-md px-2.5", moreCompute && "bg-secondary text-secondary-foreground")}><Rocket className="size-3.5" /> More compute</button>
             </div>
-            <Button size="sm" variant="outline" onClick={() => void download()} aria-label="Download notebook"><Download className="size-3.5" /> Download</Button>
+            <DownloadGate><Button size="sm" variant="outline" onClick={() => void download()} aria-label="Download notebook"><Download className="size-3.5" /> Download</Button></DownloadGate>
           </div>
         )}
       </div>
@@ -138,7 +139,7 @@ function ComputePanel({ options, onDownload }: { options: ComputeOption[]; onDow
           <p className="mt-1 text-xs text-muted-foreground">{o.blurb}</p>
           {o.download_first && <p className="mt-2 text-[11px] text-brand-amber">Download the notebook first, then upload it there. Deep links with the notebook preloaded work once the playground has a public address.</p>}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            {o.download_first && <button type="button" onClick={() => void onDownload()} className="inline-flex h-7 items-center gap-1 rounded-md border px-2.5 text-xs"><Download className="size-3" /> Download</button>}
+            <DownloadGate>{o.download_first && <button type="button" onClick={() => void onDownload()} className="inline-flex h-7 items-center gap-1 rounded-md border px-2.5 text-xs"><Download className="size-3" /> Download</button>}</DownloadGate>
             <a href={o.url} target="_blank" rel="noreferrer" className="inline-flex h-7 items-center gap-1 rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground">Open {o.name} <ExternalLink className="size-3" /></a>
             {o.docs && <a href={o.docs} target="_blank" rel="noreferrer" className="inline-flex h-7 items-center gap-1 px-1 text-xs text-muted-foreground hover:text-foreground">Docs <ExternalLink className="size-3" /></a>}
           </div>

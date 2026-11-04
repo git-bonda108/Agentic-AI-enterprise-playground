@@ -144,8 +144,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         body: { id: user.id ?? "", email: user.email ?? "", name: user.name ?? "", provider, ...identity, user_agent: userAgent.slice(0, 400), visitor_id: visitorId },
       });
       if (!res.ok || !res.data) return provider === "dev" ? true : "/login?error=unavailable";
-      if (res.data.status === "pending") return "/login?error=pending";
-      if (res.data.status === "rejected") return "/login?error=rejected";
+      if (res.data.status !== "approved") return `/login?error=${encodeURIComponent(res.data.status)}`;  // pending | rejected | revoked | paused | ended
       user.id = res.data.id;
       user.role = res.data.role;
       user.department = res.data.department;

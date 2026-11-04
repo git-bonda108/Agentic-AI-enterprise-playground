@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RunDialog, type RunTarget } from "@/components/agents/run-dialog";
 import type { CustomAgent } from "@/lib/playground-types";
+import { DownloadGate } from "@/components/shell/download-gate";
 
 const KNOWLEDGE = [{ id: "policies", label: "Company policies" }, { id: "learning_refs", label: "Learning references" }];
 type Option = { id: string; name: string; hint?: string };
@@ -70,7 +71,7 @@ export function AgentWizard({ initial, ownerId, skills = [], connectors = [], sp
             <p className="mt-1 flex-1 text-sm text-muted-foreground">{a.description}</p>
             <div className="mt-3 flex items-center gap-2">
               <Button size="sm" onClick={() => run(a)} aria-label={`Run ${a.name}`}><Play className="size-3.5" /> Run</Button>
-              <a href={`/api/pg/v1/custom-agents/${a.id}/export/declarative-agent`} className="inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs hover:border-brand-violet/40" aria-label={`Export ${a.name} for Copilot Studio`}><Download className="size-3.5" /> Copilot Studio</a>
+              <DownloadGate><a href={`/api/pg/v1/custom-agents/${a.id}/export/declarative-agent`} className="inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs hover:border-brand-violet/40" aria-label={`Export ${a.name} for Copilot Studio`}><Download className="size-3.5" /> Copilot Studio</a></DownloadGate>
               {a.owner_id === ownerId && <button type="button" onClick={() => remove(a)} aria-label={`Delete ${a.name}`} className="ml-auto grid size-8 place-items-center rounded-lg hover:bg-muted hover:text-destructive"><Trash2 className="size-3.5" /></button>}
             </div>
           </article>

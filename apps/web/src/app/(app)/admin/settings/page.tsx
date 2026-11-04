@@ -6,6 +6,9 @@ import { TokensPanel } from "@/components/admin/tokens-panel";
 import { KeyScopeSwitch } from "@/components/admin/key-scope-switch";
 import type { ApiTokenInfo } from "@/lib/playground-types";
 import { formatCount } from "@/lib/format";
+import { apiInternal } from "@/lib/api-internal";
+import type { TrialState } from "@/lib/trial";
+import { EvaluationControls } from "@/components/admin/evaluation-controls";
 
 export const metadata: Metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
@@ -16,9 +19,10 @@ type SettingsData = {
 };
 
 export default async function AdminSettingsPage() {
-  const [data, tokens] = await Promise.all([apiGet<SettingsData>("/v1/admin/settings"), apiGet<{ tokens: ApiTokenInfo[]; mcp_url: string }>("/v1/tokens")]);
+  const [data, tokens, trial] = await Promise.all([apiGet<SettingsData>("/v1/admin/settings"), apiGet<{ tokens: ApiTokenInfo[]; mcp_url: string }>("/v1/tokens"), apiInternal<TrialState>("/v1/trial")]);
   return (
     <AdminShell title="Settings" blurb="Platform provider keys, who they serve, environment and runtime. Platform keys are read from the API's environment and never shown; personal keys are encrypted at rest." active="/admin/settings">
+      {data && trial.data && <EvaluationControls initial={trial.data} />}
       {!data ? <p className="text-sm text-muted-foreground">API unreachable.</p> : (
         <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <section className="rounded-2xl border bg-card" aria-label="Providers">

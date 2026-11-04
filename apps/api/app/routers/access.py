@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.access import decide, mail_configured, person_payload, read_token, sign_in
+from app.access import decide, mail_configured, person_payload, read_token, revoke, sign_in
+from app import trial
 from app.auth import current_user, require_internal
 from app.config import settings
 from app.db import get_db
@@ -112,3 +113,59 @@ def analytics_summary(days: int = Query(default=30, ge=1, le=365), user: User = 
         raise HTTPException(status_code=403, detail="App analytics is for admins and champions")
     host = settings.public_url.split("://", 1)[-1].split("/", 1)[0]
     return summary(db, days, own_host=host)
+
+
+# ---------------------------------------------------------------- evaluation controls ----------------------------------------------------------------
+
+@router.get("/v1/trial", dependencies=[Depends(require_internal)])
+def trial_state(db: Session = Depends(get_db)) -> dict:
+    """The evaluation banner and switches, for the web app's layout and sign-in page (no session needed)."""
+    return trial.state(db)
+
+
+@router.get("/v1/access/me", dependencies=[Depends(require_internal)])
+def access_me(x_user_id: str = Header(default=""), x_user_email: str = Header(default=""), db: Session = Depends(get_db)) -> dict:
+    """Whether the signed-in person may use the playground right now, without the 403 every other route gives."""
+    user = db.get(User, x_user_id) if x_user_id else None
+    if user is None and x_user_email:
+        user = db.scalar(select(User).where(User.email == x_user_email))
+    st = trial.state(db)
+    if user is None:
+        return {"status": "unknown", "role": None, "blocked": None, "message": "", "trial": st}
+    reason = trial.blocked_for(db, user)
+    status = user.status or "approved"
+    msg = trial.message(db, reason) if reason else ("Your access to this playground has been removed." if status == "revoked" else "")
+    return {"status": status, "role": user.role, "blocked": reason, "message": msg, "trial": st}
+
+
+class TrialBody(BaseModel):
+    ends_at: str | None = Field(default=None, pattern=r"^(\d{4}-\d{2}-\d{2})?$")
+    paused: bool | None = None
+    pause_message: str | None = Field(default=None, max_length=400)
+    evaluation_mode: bool | None = None
+    licensee: str | None = Field(default=None, max_length=80)
+    contact: str | None = Field(default=None, max_length=255)
+
+
+@router.put("/v1/admin/trial")
+def trial_update(body: TrialBody, admin: User = Depends(_require_admin), db: Session = Depends(get_db)) -> dict:
+    return trial.update(db, body.model_dump(), by=admin.email)
+
+
+@router.post("/v1/access/people/{user_id}/revoke")
+def access_revoke(user_id: str, admin: User = Depends(_require_admin), db: Session = Depends(get_db)) -> dict:
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Unknown person")
+    if user.id == admin.id:
+        raise HTTPException(status_code=400, detail="You cannot remove your own access")
+    return {"person": person_payload(revoke(db, user, by=admin.email))}
+
+
+@router.post("/v1/access/revoke-all")
+def access_revoke_all(admin: User = Depends(_require_admin), db: Session = Depends(get_db)) -> dict:
+    """Pull the plug for everyone except administrators. Approving people again restores them one by one."""
+    people = db.scalars(select(User).where(User.role != "admin", User.status == "approved")).all()
+    for u in people:
+        revoke(db, u, by=admin.email)
+    return {"revoked": len(people)}

@@ -15,6 +15,8 @@
 #   PLAYGROUND_APPROVAL_EMAIL                 who receives access requests, e.g. bonda.career@gmail.com
 #   PLAYGROUND_APPROVAL_AUTO                  addresses or @domains approved without a request
 #   PLAYGROUND_SMTP_HOST, PLAYGROUND_SMTP_PORT, PLAYGROUND_SMTP_USER, PLAYGROUND_SMTP_PASSWORD   outgoing mail (Gmail: smtp.gmail.com, 587, the address, an app password)
+#   PLAYGROUND_TRIAL_ENDS_AT=YYYY-MM-DD, PLAYGROUND_TRIAL_LICENSEE, PLAYGROUND_TRIAL_CONTACT, PLAYGROUND_EVALUATION_MODE=true
+#                                             starting values for the evaluation controls (admins change them later under Admin -> Settings)
 #   IMAGE_BUILD=skip                          the images were already pushed with this tag (GitHub "Build and push images" workflow)
 set -euo pipefail
 
@@ -50,7 +52,7 @@ say "2/4 secrets"
 [[ -n "${AUTH_MICROSOFT_ENTRA_ID_SECRET:-}" ]] && az containerapp secret set -n "$WEB_APP" -g "$RG" --secrets "entra-client-secret=$AUTH_MICROSOFT_ENTRA_ID_SECRET" --output none
 
 api_env=("PLAYGROUND_PUBLIC_URL=https://$WEB_FQDN" "PLAYGROUND_APP_NAME=${PLAYGROUND_APP_NAME:-WNS Agentic AI Playground}")
-for v in PLAYGROUND_APPROVAL_REQUIRED PLAYGROUND_APPROVAL_EMAIL PLAYGROUND_APPROVAL_AUTO PLAYGROUND_SMTP_HOST PLAYGROUND_SMTP_PORT PLAYGROUND_SMTP_USER; do
+for v in PLAYGROUND_APPROVAL_REQUIRED PLAYGROUND_APPROVAL_EMAIL PLAYGROUND_APPROVAL_AUTO PLAYGROUND_SMTP_HOST PLAYGROUND_SMTP_PORT PLAYGROUND_SMTP_USER PLAYGROUND_TRIAL_ENDS_AT PLAYGROUND_TRIAL_LICENSEE PLAYGROUND_TRIAL_CONTACT PLAYGROUND_EVALUATION_MODE; do
   [[ -n "${!v:-}" ]] && api_env+=("$v=${!v}")
 done
 [[ -n "${PLAYGROUND_SMTP_USER:-}" ]] && api_env+=("PLAYGROUND_SMTP_FROM=${PLAYGROUND_SMTP_FROM:-$PLAYGROUND_SMTP_USER}")

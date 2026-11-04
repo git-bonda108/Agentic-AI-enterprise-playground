@@ -6,6 +6,7 @@ import { Download, ExternalLink, Plug, Sparkles, Workflow } from "lucide-react";
 import { CopyButton } from "@/components/playground/copy-button";
 import type { CopilotRecipe, LowcodePlatform, LowcodeStudio, LowcodeTracks } from "@/lib/playground-types";
 import { cn } from "@/lib/utils";
+import { DownloadGate } from "@/components/shell/download-gate";
 
 type Option = { id: string; name: string; category: "Gen AI" | "Agentic AI" };
 
@@ -69,7 +70,7 @@ export function LowcodeStudio({ blueprints, initialBlueprint, initialStudio, stu
         </label>
         {selected && <span className={cn("rounded-md px-1.5 py-0.5 text-[10px] font-medium", selected.category === "Agentic AI" ? "bg-brand-pink/15 text-brand-pink" : "bg-brand-cyan/15 text-brand-cyan")} data-testid="studio-category">{selected.category}</span>}
         {current && (
-          <a href={`/api/pg/v1/lowcode/${blueprint}/${studio}?download=1`} className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-3 font-medium text-primary-foreground" aria-label={`Download ${current.name} ${current.artefact}`}><Download className="size-3.5" /> Download {current.artefact}</a>
+          <DownloadGate><a href={`/api/pg/v1/lowcode/${blueprint}/${studio}?download=1`} className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-3 font-medium text-primary-foreground" aria-label={`Download ${current.name} ${current.artefact}`}><Download className="size-3.5" /> Download {current.artefact}</a></DownloadGate>
         )}
         {current && <a href={current.docs} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-violet-soft hover:underline">{current.name} import docs <ExternalLink className="size-3" /></a>}
         {current && <a href={current.mcp_docs} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground">MCP in {current.name} <ExternalLink className="size-3" /></a>}

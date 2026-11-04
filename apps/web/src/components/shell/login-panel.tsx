@@ -38,6 +38,15 @@ export function LoginPanel({
           <p className="font-medium">Your access request has been sent</p>
           <p className="mt-0.5 text-muted-foreground">An administrator has been e-mailed to approve your account. You will get an e-mail when it is approved; then sign in again with the same account.</p>
         </div>
+      ) : error === "paused" || error === "ended" ? (
+        <div role="status" className="mt-4 rounded-lg border border-brand-amber/40 bg-brand-amber/10 px-3 py-2.5 text-sm">
+          <p className="font-medium">{error === "paused" ? "The evaluation is paused" : "The evaluation has ended"}</p>
+          <p className="mt-0.5 text-muted-foreground">Your account is fine; access is closed for now. Contact the person who invited you.</p>
+        </div>
+      ) : error === "revoked" ? (
+        <p role="alert" className="mt-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          Your access to this playground has been removed. Contact the person who invited you.
+        </p>
       ) : error === "rejected" ? (
         <p role="alert" className="mt-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           Your access request was not approved. Contact your administrator if you think this is a mistake.

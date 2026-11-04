@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.agents.core import REGISTRY
 from app.auth import current_user
+from app.trial import require_downloads
 from app.catalog import get_model
 from app.catalog_store import get_entry, manifest_for
 from app.cloud_platforms import (
@@ -336,7 +337,8 @@ def flavor_run(blueprint_id: str, framework: str, body: FlavorRunBody, user: Use
 
 
 @router.get("/v1/blueprints/{blueprint_id}/flavor/{framework}/download")
-def flavor_zip(blueprint_id: str, framework: str, _: User = Depends(current_user)) -> Response:
+def flavor_zip(blueprint_id: str, framework: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> Response:
+    require_downloads(db, user)
     if framework not in FRAMEWORKS:
         raise HTTPException(status_code=404, detail="Unknown framework")
     data = zip_project(render_project(_manifest(blueprint_id), framework), f"{blueprint_id}-{framework}")
@@ -360,7 +362,7 @@ def self_hosting(_: User = Depends(current_user)) -> dict:
 @router.get("/v1/clouds/guide")
 def cloud_guide(
     blueprint: str, cloud: str, framework: str = "langgraph", model: str = "smart", mode: str = GATEWAY,
-    download: bool = Query(default=False), _: User = Depends(current_user),
+    download: bool = Query(default=False), user: User = Depends(current_user), db: Session = Depends(get_db),
 ) -> Response:
     """A step-by-step deploy guide for one blueprint, cloud, framework and model; `download=1` returns it as markdown."""
     manifest = _manifest(blueprint)
@@ -374,6 +376,7 @@ def cloud_guide(
         raise HTTPException(status_code=404, detail="Unknown model")
     guide = deploy_guide(manifest, cloud, framework, model, mode)
     if download:
+        require_downloads(db, user)
         return Response(guide_markdown(guide), media_type="text/markdown", headers={"Content-Disposition": f'attachment; filename="{guide["filename"]}"'})
     return JSONResponse({**guide, "markdown": guide_markdown(guide)})
 
@@ -494,6 +497,7 @@ def export_declarative(agent_id: str, user: User = Depends(current_user), db: Se
     a = db.get(CustomAgent, agent_id)
     if a is None or (a.user_id != user.id and not a.published):
         raise HTTPException(status_code=404, detail="Agent not found")
+    require_downloads(db, user)
     manifest = {
         "$schema": "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.5/schema.json",
         "version": "v1.5",

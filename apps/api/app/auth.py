@@ -43,7 +43,13 @@ def current_user(
         db.commit()
     if (user.status or "approved") != "approved":
         # A session can only exist for an approved person (sign-in checks it), but a decision can change while one is open.
-        raise HTTPException(status_code=403, detail="Your access is waiting for an administrator's approval." if user.status == "pending" else "Your access to this playground was not approved.")
+        detail = {"pending": "Your access is waiting for an administrator's approval.", "revoked": "Your access to this playground has been removed."}.get(user.status, "Your access to this playground was not approved.")
+        raise HTTPException(status_code=403, detail=detail)
+    from app.trial import blocked_for, message  # local import: trial imports models, which import nothing from here
+
+    reason = blocked_for(db, user)
+    if reason:
+        raise HTTPException(status_code=403, detail=message(db, reason))
     return user
 
 

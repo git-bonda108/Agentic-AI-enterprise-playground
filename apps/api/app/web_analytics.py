@@ -110,7 +110,7 @@ def summary(db: Session, days: int, own_host: str = "") -> dict:
     recent_sign_ins = []
     for h in reversed(sign_ins[-40:]):
         u = users.get(h.user_id or "")
-        recent_sign_ins.append({"at": _aware(h.created_at).isoformat(timespec="seconds"), "name": u.name if u else (h.email or ""), "email": h.email or (u.email if u else ""), "provider": h.provider or "", "outcome": {"sign_in": "signed in", "sign_in_pending": "waiting for approval", "sign_in_rejected": "rejected"}.get(h.kind, h.kind)})
+        recent_sign_ins.append({"at": _aware(h.created_at).isoformat(timespec="seconds"), "name": u.name if u else (h.email or ""), "email": h.email or (u.email if u else ""), "provider": h.provider or "", "outcome": {"sign_in": "signed in", "sign_in_pending": "waiting for approval", "sign_in_rejected": "refused", "sign_in_paused": "evaluation paused or ended"}.get(h.kind, h.kind)})
 
     signed_in_people = {h.user_id for h in sign_ins if h.kind == "sign_in" and h.user_id}
     new_people = sum(1 for u in users.values() if u.created_at and _aware(u.created_at) >= since and (u.provider or "") not in ("", "dev"))
