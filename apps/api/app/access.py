@@ -212,4 +212,48 @@ def person_payload(u: User) -> dict:
 
     return {"id": u.id, "name": u.name, "email": u.email, "role": u.role, "department": u.department, "status": u.status or "approved", "provider": u.provider,
             "requested_at": iso(u.approval_requested_at), "decided_at": iso(u.approval_decided_at), "decided_by": u.approval_decided_by,
-            "last_sign_in_at": iso(u.last_sign_in_at), "created_at": iso(u.created_at)}
+            "last_sign_in_at": iso(u.last_sign_in_at), "created_at": iso(u.created_at), "has_password": bool(u.password_hash)}
+
+
+def request_access(db: Session, user: User) -> bool:
+    """Raise the bell alert and, when mail is configured, e-mail the approvers. Returns whether a mail went out."""
+    now = datetime.now(UTC)
+    user.approval_requested_at = now
+    db.add(Alert(scope="access", key=user.id, label=f"{user.name} requested access", threshold=0, period=now.strftime("%Y-%m"), spend_usd=0.0, cap_usd=0.0, kind="access", message=f"{user.email} asked for access ({user.provider or 'password'})."))
+    db.flush()
+    return send_mail(approvers(), *request_mail(user))
+
+
+def register(db: Session, *, email: str, name: str, password_hash: str, role: str, department: str) -> dict:
+    """Request access with e-mail and password. New people wait for approval unless approvals are off or they are
+    admins or approvers. Someone claiming an existing account that has no password yet also waits, so a known
+    colleague's e-mail cannot be used to walk in."""
+    email = email.strip().lower()
+    user = db.scalar(select(User).where(func.lower(User.email) == email))
+    if user is not None and user.password_hash:
+        return {"status": "exists"}
+    trusted = role == "admin" or auto_approved(email) or not settings.approval_required
+    if user is None:
+        user = User(id=f"pw-{new_id()[:20]}", email=email, name=name or email, role=role, department=department, provider="password", status="approved" if trusted else "pending")
+        db.add(user)
+    else:
+        user.provider = user.provider or "password"
+        if name:
+            user.name = name
+        if not trusted and user.role != "admin":
+            user.status = "pending"
+    user.password_hash = password_hash
+    mailed = request_access(db, user) if user.status == "pending" else False
+    db.commit()
+    return {"status": user.status, "id": user.id, "request_mailed": mailed}
+
+
+def reset_sign_in(db: Session, user: User, by: str) -> User:
+    """Forgotten password: clear it. The person requests access again and is approved again (admins keep access)."""
+    user.password_hash = None
+    if user.role != "admin":
+        user.status = "pending"
+        user.approval_requested_at = None
+    user.approval_decided_by = by
+    db.commit()
+    return user

@@ -1,4 +1,4 @@
-import NextAuth, { type DefaultSession } from "next-auth";
+import NextAuth, { CredentialsSignin, type DefaultSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
@@ -34,6 +34,16 @@ export const ssoProviders: { id: string; name: string }[] = [
   ...(oidcConfigured ? [{ id: "oidc", name: process.env.AUTH_OIDC_NAME || "Company sign-in" }] : []),
 ];
 export const ssoConfigured = ssoProviders.length > 0;
+
+/** Direct sign-in with work e-mail and password (request access, an admin approves). On unless AUTH_PASSWORD_LOGIN=false. */
+export const passwordLoginEnabled = process.env.AUTH_PASSWORD_LOGIN !== "false";
+
+class PasswordSignInError extends CredentialsSignin {
+  constructor(code: string) {
+    super();
+    this.code = code;
+  }
+}
 
 /** Seeded pilot accounts are for environments without single sign-on; ALLOW_DEV_LOGIN=true keeps them alongside SSO on purpose. */
 export const devLoginAllowed =
@@ -98,6 +108,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           },
         ]
       : []),
+    ...(passwordLoginEnabled
+      ? [
+          Credentials({
+            id: "password",
+            name: "Work e-mail",
+            credentials: { email: { label: "Work e-mail", type: "email" }, password: { label: "Password", type: "password" } },
+            authorize: async (credentials) => {
+              const email = String(credentials?.email ?? "").trim().toLowerCase();
+              if (!ssoAllowed(email)) throw new PasswordSignInError("not_allowed");
+              const res = await apiInternal<{ id: string; email: string; name: string; role: Role; department: string }>("/v1/access/password-check", {
+                method: "POST",
+                body: { email, password: String(credentials?.password ?? "") },
+              });
+              if (res.status === 429) throw new PasswordSignInError("locked");
+              if (!res.ok || !res.data) throw new PasswordSignInError(res.status === 0 ? "unavailable" : "invalid");
+              return { id: res.data.id, name: res.data.name, email: res.data.email, image: null, role: res.data.role, department: res.data.department };
+            },
+          }),
+        ]
+      : []),
     ...(devLoginAllowed
       ? [
           Credentials({
@@ -130,7 +160,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (provider !== "dev" && !ssoAllowed(user.email)) return false;
       // Then the API decides: it keys people by e-mail (single sign-on hands out a new random id on every sign-in),
       // records the sign-in for App analytics and, when approvals are on, parks new people as pending and e-mails the approver.
-      const identity = provider === "dev" ? { role: user.role ?? "explorer", department: user.department ?? "General" } : ssoIdentity(user.email);
+      const identity = provider === "dev" || provider === "password" ? { role: user.role ?? "explorer", department: user.department ?? "General" } : ssoIdentity(user.email);
       let userAgent = "";
       let visitorId: string | undefined;
       try {

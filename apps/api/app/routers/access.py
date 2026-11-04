@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.access import decide, mail_configured, person_payload, read_token, revoke, sign_in
+from app.access import decide, mail_configured, person_payload, read_token, register, reset_sign_in, revoke, sign_in
+from app import passwords
 from app import trial
 from app.auth import current_user, require_internal
 from app.config import settings
@@ -169,3 +170,49 @@ def access_revoke_all(admin: User = Depends(_require_admin), db: Session = Depen
     for u in people:
         revoke(db, u, by=admin.email)
     return {"revoked": len(people)}
+
+
+# ---------------------------------------------------------------- direct sign-in (e-mail and password) ----------------------------------------------------------------
+
+class RegisterBody(BaseModel):
+    email: str = Field(min_length=5, max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    name: str = Field(min_length=2, max_length=120)
+    password: str = Field(min_length=1, max_length=200)
+    role: str = Field(default="explorer", pattern="^(admin|champion|builder|explorer)$")
+    department: str = Field(default="General", max_length=128)
+
+
+@router.post("/v1/access/register", dependencies=[Depends(require_internal)])
+def access_register(body: RegisterBody, db: Session = Depends(get_db)) -> dict:
+    """Request access. The web app has already applied the domain allow-list and decided the starting role."""
+    problem = passwords.password_problem(body.password)
+    if problem:
+        raise HTTPException(status_code=422, detail=problem)
+    return register(db, email=body.email, name=body.name.strip(), password_hash=passwords.hash_password(body.password), role=body.role, department=body.department)
+
+
+class PasswordBody(BaseModel):
+    email: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=1, max_length=200)
+
+
+@router.post("/v1/access/password-check", dependencies=[Depends(require_internal)])
+def access_password_check(body: PasswordBody, db: Session = Depends(get_db)) -> dict:
+    """Verify e-mail and password. Approval, revocation and the evaluation state are decided afterwards by /sign-in."""
+    email = body.email.strip().lower()
+    if passwords.locked(email):
+        raise HTTPException(status_code=429, detail="Too many attempts. Try again in 15 minutes.")
+    user = db.scalar(select(User).where(func.lower(User.email) == email))
+    if user is None or not passwords.verify_password(body.password, user.password_hash):
+        passwords.record_failure(email)
+        raise HTTPException(status_code=401, detail="Wrong e-mail or password.")
+    passwords.clear_failures(email)
+    return {"id": user.id, "email": user.email, "name": user.name, "role": user.role, "department": user.department}
+
+
+@router.post("/v1/access/people/{user_id}/reset-sign-in")
+def access_reset(user_id: str, admin: User = Depends(_require_admin), db: Session = Depends(get_db)) -> dict:
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Unknown person")
+    return {"person": person_payload(reset_sign_in(db, user, by=admin.email))}

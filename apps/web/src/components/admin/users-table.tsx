@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { ROLE_LABEL, type Role } from "@/lib/users";
 import { formatDay } from "@/lib/format";
 
-export type AdminUser = { id: string; name: string; email: string; role: Role; department: string; created_at: string; status?: "approved" | "pending" | "rejected" | "revoked"; provider?: string | null };
+export type AdminUser = { id: string; name: string; email: string; role: Role; department: string; created_at: string; status?: "approved" | "pending" | "rejected" | "revoked"; provider?: string | null; has_password?: boolean };
 
 export function UsersTable({ initial }: { initial: AdminUser[] }) {
   const [users, setUsers] = useState(initial);
@@ -25,6 +25,14 @@ export function UsersTable({ initial }: { initial: AdminUser[] }) {
     const { person } = await res.json();
     setUsers((list) => list.map((x) => (x.id === u.id ? { ...x, status: person.status } : x)));
     toast.success(allow ? `${u.name} can sign in again` : `${u.name}'s access removed`);
+  };
+  const resetPassword = async (u: AdminUser) => {
+    if (!window.confirm(`Reset ${u.name}'s password? They choose a new one with "Request access" on the sign-in page and you approve them again.`)) return;
+    const res = await fetch(`/api/pg/v1/access/people/${u.id}/reset-sign-in`, { method: "POST" });
+    if (!res.ok) { toast.error("Could not reset"); return; }
+    const { person } = await res.json();
+    setUsers((list) => list.map((x) => (x.id === u.id ? { ...x, status: person.status, has_password: false } : x)));
+    toast.success(`Password reset. Tell ${u.name} to request access again.`);
   };
   return (
     <div className="overflow-x-auto rounded-2xl border bg-card">
@@ -52,7 +60,8 @@ export function UsersTable({ initial }: { initial: AdminUser[] }) {
                 <input aria-label={`Department for ${u.name}`} defaultValue={u.department} onBlur={(e) => { if (e.target.value !== u.department) save(u, { department: e.target.value }); }} className="h-8 w-44 rounded-lg border bg-background px-2 text-xs" />
               </td>
               <td className="px-3 py-2 text-muted-foreground">{formatDay(u.created_at)}</td>
-              <td className="px-3 py-2 text-right">
+              <td className="space-x-1.5 whitespace-nowrap px-3 py-2 text-right">
+                {u.has_password && <button type="button" onClick={() => void resetPassword(u)} className="h-7 rounded-lg border px-2.5 text-[11px] hover:bg-muted">Reset password</button>}
                 {u.role === "admin" ? <span className="text-[11px] text-muted-foreground">Always</span>
                   : (u.status ?? "approved") === "approved"
                     ? <button type="button" onClick={() => void setAccess(u, false)} className="h-7 rounded-lg border px-2.5 text-[11px] hover:border-destructive/50 hover:text-destructive">Revoke</button>

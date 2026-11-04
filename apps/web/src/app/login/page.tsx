@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { devLoginAllowed, ssoProviders } from "@/auth";
+import { devLoginAllowed, passwordLoginEnabled, ssoProviders } from "@/auth";
 import { DEV_USERS } from "@/lib/users";
 import { LoginPanel } from "@/components/shell/login-panel";
 import { BeamField } from "@/components/motion/beam-field";
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; mode?: string; email?: string; name?: string; detail?: string }>;
 }) {
   const params = await searchParams;
   return (
@@ -52,6 +52,11 @@ export default async function LoginPage({
           error={params.error}
           ssoProviders={ssoProviders}
           devUsers={devLoginAllowed ? DEV_USERS : []}
+          passwordLogin={passwordLoginEnabled}
+          mode={params.mode === "request" ? "request" : "signin"}
+          email={params.email ?? ""}
+          name={params.name ?? ""}
+          detail={params.detail ?? ""}
         />
       </section>
     </main>

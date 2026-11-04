@@ -12,7 +12,9 @@
 #   AUTH_ALLOWED_DOMAINS                      comma-separated domains allowed to sign in (empty: any Google account)
 #   AUTH_ALLOWED_EMAILS                       individual addresses allowed in addition to those domains
 #   PLAYGROUND_ORG_CREDITS_USD                the allowance shown on the console (display only; caps are set under Admin -> Budgets)
-#   ALLOW_DEV_LOGIN                           true | false: the seeded pilot accounts on the sign-in page (false when Google is set, unless given)
+#   ALLOW_DEV_LOGIN                           true | false: the password-less demo accounts on the sign-in page (turned off when
+#                                             Google, Microsoft or approvals are set, unless given). People sign in with their
+#                                             work e-mail and a password instead: "Request access", then an admin approves.
 #   PLAYGROUND_APPROVAL_REQUIRED              true | false: new accounts wait for approval
 #   PLAYGROUND_APPROVAL_EMAIL                 who receives access requests, e.g. bonda.career@gmail.com
 #   PLAYGROUND_APPROVAL_AUTO                  addresses or @domains approved without a request
@@ -68,7 +70,7 @@ web_env=()
 [[ -n "${AUTH_MICROSOFT_ENTRA_ID_ISSUER:-}" ]] && web_env+=("AUTH_MICROSOFT_ENTRA_ID_ISSUER=$AUTH_MICROSOFT_ENTRA_ID_ISSUER")
 for v in AUTH_ADMIN_EMAILS AUTH_ALLOWED_DOMAINS AUTH_ALLOWED_EMAILS; do [[ -n "${!v:-}" ]] && web_env+=("$v=${!v}"); done
 if [[ -n "${ALLOW_DEV_LOGIN:-}" ]]; then web_env+=("ALLOW_DEV_LOGIN=$ALLOW_DEV_LOGIN")
-elif [[ -n "${AUTH_GOOGLE_ID:-}${AUTH_MICROSOFT_ENTRA_ID_ID:-}" ]]; then web_env+=("ALLOW_DEV_LOGIN=false"); fi  # real sign-in replaces the password-less pilot accounts (they would skip approval)
+elif [[ -n "${AUTH_GOOGLE_ID:-}${AUTH_MICROSOFT_ENTRA_ID_ID:-}" || "${PLAYGROUND_APPROVAL_REQUIRED:-}" == "true" ]]; then web_env+=("ALLOW_DEV_LOGIN=false"); fi  # real sign-in replaces the password-less pilot accounts (they would skip approval)
 
 say "3/4 rolling out the new images"
 az containerapp update -n "$API_APP" -g "$RG" --image "$LOGIN_SERVER/playground-api:$TAG" --set-env-vars "${api_env[@]}" --output none

@@ -26,6 +26,8 @@ class User(Base):
     # Access: approved | pending | rejected. Existing and seeded people are approved; new SSO accounts may start pending.
     status: Mapped[str] = mapped_column(String(16), default="approved")
     provider: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    # Direct sign-in (email and password) for evaluations without single sign-on: pbkdf2_sha256$iterations$salt$hash.
+    password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     approval_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     approval_decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     approval_decided_by: Mapped[str | None] = mapped_column(String(255), nullable=True)
