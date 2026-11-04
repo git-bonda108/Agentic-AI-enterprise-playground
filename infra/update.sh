@@ -10,6 +10,8 @@
 #   AUTH_MICROSOFT_ENTRA_ID_ISSUER            optional: https://login.microsoftonline.com/<tenant-id>/v2.0 to allow one organisation only
 #   AUTH_ADMIN_EMAILS                         comma-separated e-mails that become admins on first sign-in
 #   AUTH_ALLOWED_DOMAINS                      comma-separated domains allowed to sign in (empty: any Google account)
+#   AUTH_ALLOWED_EMAILS                       individual addresses allowed in addition to those domains
+#   PLAYGROUND_ORG_CREDITS_USD                the allowance shown on the console (display only; caps are set under Admin -> Budgets)
 #   ALLOW_DEV_LOGIN                           true | false: the seeded pilot accounts on the sign-in page (false when Google is set, unless given)
 #   PLAYGROUND_APPROVAL_REQUIRED              true | false: new accounts wait for approval
 #   PLAYGROUND_APPROVAL_EMAIL                 who receives access requests, e.g. bonda.career@gmail.com
@@ -52,7 +54,7 @@ say "2/4 secrets"
 [[ -n "${AUTH_MICROSOFT_ENTRA_ID_SECRET:-}" ]] && az containerapp secret set -n "$WEB_APP" -g "$RG" --secrets "entra-client-secret=$AUTH_MICROSOFT_ENTRA_ID_SECRET" --output none
 
 api_env=("PLAYGROUND_PUBLIC_URL=https://$WEB_FQDN" "PLAYGROUND_APP_NAME=${PLAYGROUND_APP_NAME:-WNS Agentic AI Playground}")
-for v in PLAYGROUND_APPROVAL_REQUIRED PLAYGROUND_APPROVAL_EMAIL PLAYGROUND_APPROVAL_AUTO PLAYGROUND_SMTP_HOST PLAYGROUND_SMTP_PORT PLAYGROUND_SMTP_USER PLAYGROUND_TRIAL_ENDS_AT PLAYGROUND_TRIAL_LICENSEE PLAYGROUND_TRIAL_CONTACT PLAYGROUND_EVALUATION_MODE; do
+for v in PLAYGROUND_APPROVAL_REQUIRED PLAYGROUND_APPROVAL_EMAIL PLAYGROUND_APPROVAL_AUTO PLAYGROUND_SMTP_HOST PLAYGROUND_SMTP_PORT PLAYGROUND_SMTP_USER PLAYGROUND_TRIAL_ENDS_AT PLAYGROUND_TRIAL_LICENSEE PLAYGROUND_TRIAL_CONTACT PLAYGROUND_EVALUATION_MODE PLAYGROUND_ORG_CREDITS_USD; do
   [[ -n "${!v:-}" ]] && api_env+=("$v=${!v}")
 done
 [[ -n "${PLAYGROUND_SMTP_USER:-}" ]] && api_env+=("PLAYGROUND_SMTP_FROM=${PLAYGROUND_SMTP_FROM:-$PLAYGROUND_SMTP_USER}")
@@ -64,7 +66,7 @@ web_env=()
 [[ -n "${AUTH_MICROSOFT_ENTRA_ID_ID:-}" ]] && web_env+=("AUTH_MICROSOFT_ENTRA_ID_ID=$AUTH_MICROSOFT_ENTRA_ID_ID")
 [[ -n "${AUTH_MICROSOFT_ENTRA_ID_SECRET:-}" ]] && web_env+=("AUTH_MICROSOFT_ENTRA_ID_SECRET=secretref:entra-client-secret")
 [[ -n "${AUTH_MICROSOFT_ENTRA_ID_ISSUER:-}" ]] && web_env+=("AUTH_MICROSOFT_ENTRA_ID_ISSUER=$AUTH_MICROSOFT_ENTRA_ID_ISSUER")
-for v in AUTH_ADMIN_EMAILS AUTH_ALLOWED_DOMAINS; do [[ -n "${!v:-}" ]] && web_env+=("$v=${!v}"); done
+for v in AUTH_ADMIN_EMAILS AUTH_ALLOWED_DOMAINS AUTH_ALLOWED_EMAILS; do [[ -n "${!v:-}" ]] && web_env+=("$v=${!v}"); done
 if [[ -n "${ALLOW_DEV_LOGIN:-}" ]]; then web_env+=("ALLOW_DEV_LOGIN=$ALLOW_DEV_LOGIN")
 elif [[ -n "${AUTH_GOOGLE_ID:-}${AUTH_MICROSOFT_ENTRA_ID_ID:-}" ]]; then web_env+=("ALLOW_DEV_LOGIN=false"); fi  # real sign-in replaces the password-less pilot accounts (they would skip approval)
 
