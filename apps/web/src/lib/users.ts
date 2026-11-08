@@ -8,6 +8,8 @@ export type DevUser = {
   department: string;
   initials: string;
   hue: number;
+  /** A real pilot participant (not a demo persona); hidden on the unbranded demo edition. */
+  real?: boolean;
 };
 
 /** Seeded pilot users for local development, the demo and the pilot deployment (no Entra yet). Password for all: "playground". */
@@ -22,10 +24,10 @@ export const DEV_USERS: DevUser[] = [
   { id: "u8", name: "Hannah Weiss", email: "hannah@playground.local", role: "explorer", department: "Legal", initials: "HW", hue: 350 },
   { id: "u9", name: "Ravi Iyer", email: "ravi@playground.local", role: "champion", department: "Procurement", initials: "RI", hue: 120 },
   { id: "u10", name: "Elena Rossi", email: "elena@playground.local", role: "explorer", department: "Marketing", initials: "ER", hue: 20 },
-  { id: "u11", name: "Arbaz Sayed", email: "arbazsayed105@gmail.com", role: "builder", department: "Partners", initials: "AS", hue: 95 },
-  { id: "u12", name: "Toral Rathod", email: "Toral.Rathod@eduramp.in", role: "builder", department: "Eduramp", initials: "TR", hue: 250 },
-  { id: "u13", name: "Joy Das", email: "Joy.Das@wns.com", role: "builder", department: "WNS", initials: "JD", hue: 175 },
-  { id: "u14", name: "Amal Socraties", email: "Amal.Socraties@wns.com", role: "builder", department: "WNS", initials: "AS", hue: 45 },
+  { id: "u11", name: "Arbaz Sayed", email: "arbazsayed105@gmail.com", role: "builder", department: "Partners", initials: "AS", hue: 95, real: true },
+  { id: "u12", name: "Toral Rathod", email: "Toral.Rathod@eduramp.in", role: "builder", department: "Eduramp", initials: "TR", hue: 250, real: true },
+  { id: "u13", name: "Joy Das", email: "Joy.Das@wns.com", role: "builder", department: "WNS", initials: "JD", hue: 175, real: true },
+  { id: "u14", name: "Amal Socraties", email: "Amal.Socraties@wns.com", role: "builder", department: "WNS", initials: "AS", hue: 45, real: true },
 ];
 
 export const DEV_PASSWORD = "playground";

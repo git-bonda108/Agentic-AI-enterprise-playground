@@ -39,7 +39,7 @@ const BRANDS: Record<string, Brand> = {
     logo: null,
     mark: null,
     icons: { icon: "/brands/default/icon.svg", favicon: "/brands/default/favicon.ico" },
-    glow: ["rgba(124,58,237,0.35)", "rgba(6,182,212,0.28)"],
+    glow: ["rgba(255,46,122,0.32)", "rgba(0,199,170,0.22)"],
     poweredBy: null,
   },
   wns: {

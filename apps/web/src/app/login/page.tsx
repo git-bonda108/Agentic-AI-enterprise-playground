@@ -5,6 +5,7 @@ import { LoginPanel } from "@/components/shell/login-panel";
 import { BeamField } from "@/components/motion/beam-field";
 import { BrandLogo } from "@/components/shell/brand-mark";
 import { BRAND } from "@/lib/brand";
+import { AuroraHero } from "@/components/shell/aurora-hero";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -15,7 +16,8 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
   return (
-    <main className="relative grid min-h-screen lg:grid-cols-[1.15fr_1fr]">
+    <main className={`relative grid min-h-screen ${BRAND.id === "default" ? "lg:grid-cols-[1.35fr_1fr]" : "lg:grid-cols-[1.15fr_1fr]"}`}>
+      {BRAND.id === "default" ? <AuroraHero /> : (
       <section className="relative hidden overflow-hidden bg-[#0a0a14] text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div className="absolute inset-0 grid-bg opacity-40" aria-hidden />
         <div className="absolute -left-32 top-1/3 size-[520px] rounded-full blur-2xl" style={{ background: `radial-gradient(circle, ${BRAND.glow[0]}, transparent 60%)` }} aria-hidden />
@@ -46,12 +48,13 @@ export default async function LoginPage({
           <span>Nightly canary</span>
         </footer>
       </section>
+      )}
       <section className="flex items-center justify-center p-6 sm:p-10">
         <LoginPanel
           next={params.next ?? "/home"}
           error={params.error}
           ssoProviders={ssoProviders}
-          devUsers={devLoginAllowed ? DEV_USERS : []}
+          devUsers={devLoginAllowed ? DEV_USERS.filter((u) => !u.real || BRAND.id !== "default") : []}
           passwordLogin={passwordLoginEnabled}
           mode={params.mode === "request" ? "request" : "signin"}
           email={params.email ?? ""}

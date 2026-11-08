@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
-  --font-heading: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-heading-face, var(--font-sans-face)), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -180,6 +180,123 @@ html[data-brand="wns"] .gradient-brand {
 
 html[data-brand="wns"] .gradient-text {
   background-image: linear-gradient(92deg, #ff7a5c, #f04e30 55%, #fb923c);
+}
+
+/* Unbranded "Aurora" edition (lib/brand.ts, <html data-brand="default">): near-black canvas, magenta-to-amber energy,
+   teal counterpoint, pill-shaped buttons, Montserrat display over DM Sans text. */
+html[data-brand="default"] {
+  --font-sans-face: var(--font-dm-sans);
+  --font-heading-face: var(--font-montserrat);
+  --brand-violet: #e5135f;
+  --brand-violet-soft: #c80f52;
+  --brand-pink: #ff6a1a;
+  --brand-cyan: #00a6bf;
+  --brand-emerald: #0f9f6e;
+  --brand-amber: #e89a00;
+  --background: #ffffff;
+  --foreground: #0b2230;
+  --card: #ffffff;
+  --card-foreground: #0b2230;
+  --popover: #ffffff;
+  --popover-foreground: #0b2230;
+  --primary: #0b2230;
+  --primary-foreground: #ffffff;
+  --secondary: #fff0f5;
+  --secondary-foreground: #8a0d3d;
+  --muted: #f4f5f7;
+  --muted-foreground: #5b6b77;
+  --accent: #fff3ec;
+  --accent-foreground: #8a3200;
+  --border: #e7e9ee;
+  --input: #e7e9ee;
+  --ring: #ff2e7a;
+  --chart-1: #e5135f;
+  --chart-2: #ff6a1a;
+  --chart-3: #00a6bf;
+  --chart-4: #0f9f6e;
+  --chart-5: #e89a00;
+  --sidebar: #fbfbfc;
+  --sidebar-foreground: #0b2230;
+  --sidebar-primary: #e5135f;
+  --sidebar-accent: #fff0f5;
+  --sidebar-accent-foreground: #8a0d3d;
+  --sidebar-border: #eceef2;
+  --sidebar-ring: #ff2e7a;
+}
+
+html.dark[data-brand="default"] {
+  --brand-violet: #ff2e7a;
+  --brand-violet-soft: #ff5c96;
+  --brand-pink: #ff7a2e;
+  --brand-cyan: #19d3ea;
+  --brand-emerald: #2fd69a;
+  --brand-amber: #ffc23d;
+  --background: #0a0a0b;
+  --foreground: #f4f4f5;
+  --card: #131315;
+  --card-foreground: #f4f4f5;
+  --popover: #151517;
+  --popover-foreground: #f4f4f5;
+  --primary: #e3145d;
+  --primary-foreground: #ffffff;
+  --secondary: #23131a;
+  --secondary-foreground: #ffd0e1;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #251712;
+  --accent-foreground: #ffd9c2;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: #ff5c96;
+  --chart-1: #ff2e7a;
+  --chart-2: #ff7a2e;
+  --chart-3: #19d3ea;
+  --chart-4: #2fd69a;
+  --chart-5: #ffc23d;
+  --sidebar: #0d0d0f;
+  --sidebar-foreground: #e4e4e7;
+  --sidebar-primary: #ff2e7a;
+  --sidebar-accent: #1d1215;
+  --sidebar-accent-foreground: #ffd0e1;
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+  --sidebar-ring: #ff5c96;
+}
+
+html[data-brand="default"] {
+  --beam-node-a: #ff2e7a;
+  --beam-node-b: #ff7a1a;
+  --beam-node-c: #19d3ea;
+  --beam-dot-a: #ff8fb8;
+  --beam-dot-b: #ffb27a;
+  --beam-dot-c: #8cf0fb;
+  --beam-grad-a: #ff1f6d;
+}
+
+html[data-brand="default"] .gradient-brand {
+  background-image: linear-gradient(120deg, #ff1f6d, #ff6a1a 55%, #ffb21a);
+}
+
+html[data-brand="default"] .gradient-text {
+  background-image: linear-gradient(92deg, #ff2e7a, #ff7a1a 60%, #ffb000);
+}
+
+/* Pill buttons and a warmer, lighter display face. */
+html[data-brand="default"] [data-slot="button"] {
+  border-radius: 9999px;
+}
+
+html[data-brand="default"] h1 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Aurora glow for heroes: teal, magenta and amber light rising from the bottom edge. */
+.aurora-glow {
+  background:
+    radial-gradient(45% 70% at 12% 100%, rgba(0, 199, 170, 0.42), transparent 72%),
+    radial-gradient(45% 75% at 52% 105%, rgba(255, 46, 122, 0.4), transparent 72%),
+    radial-gradient(40% 70% at 92% 100%, rgba(255, 140, 26, 0.38), transparent 72%);
+  filter: blur(10px);
 }
 
 @layer base {
