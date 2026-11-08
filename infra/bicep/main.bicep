@@ -15,6 +15,9 @@ param prefix string = 'aiplay'
 @description('Azure region for all resources.')
 param location string = resourceGroup().location
 
+@description('Region for PostgreSQL. Some subscriptions cannot create the Burstable size in every region; choose one where it is offered.')
+param postgresLocation string = location
+
 @description('Environment tag: pilot, staging or production.')
 @allowed(['pilot', 'staging', 'production'])
 param environment string = 'pilot'
@@ -159,7 +162,7 @@ resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' existing =
 }
 
 resource vault 'Microsoft.KeyVault/vaults@2023-07-01' = {
-  name: '${prefix}-kv-${suffix}'
+  name: take('${prefix}-kv-${suffix}', 24)  // Key Vault names are 3-24 characters; short prefixes keep the full name
   location: location
   tags: tags
   properties: {
@@ -197,7 +200,7 @@ resource secrets 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = [for s in secr
 
 resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2023-12-01-preview' = {
   name: postgresName
-  location: location
+  location: postgresLocation
   tags: tags
   sku: { name: environment == 'production' ? 'Standard_D2ds_v5' : 'Standard_B1ms', tier: environment == 'production' ? 'GeneralPurpose' : 'Burstable' }
   properties: {
@@ -245,7 +248,7 @@ resource environmentAca 'Microsoft.App/managedEnvironments@2024-03-01' = {
 }
 
 resource sessionsPool 'Microsoft.App/sessionPools@2024-02-02-preview' = {
-  name: '${prefix}-sessions-${suffix}'
+  name: take('${prefix}-sessions-${suffix}', 32)  // session pool names are at most 32 characters
   location: location
   tags: tags
   properties: {
