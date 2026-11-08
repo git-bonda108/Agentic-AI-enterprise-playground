@@ -100,6 +100,9 @@ param groqApiKey string = ''
 @description('Fernet key that encrypts personal provider keys at rest (python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"). Required.')
 param keyEncryptionKey string
 
+@description('Product name used in e-mails and the API, e.g. WNS Agentic AI Playground for the WNS edition.')
+param appName string = 'Enterprise AI Playground'
+
 @description('Google OAuth client id (Google Cloud console, OAuth client of type Web application). Leave empty when not used.')
 param googleClientId string = ''
 
@@ -301,7 +304,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
           { name: 'PLAYGROUND_SANDBOX_ENDPOINT', value: sessionsPool.properties.poolManagementEndpoint }
           { name: 'PLAYGROUND_CHECKPOINT_PATH', value: '/data/checkpoints.db' }
           { name: 'PLAYGROUND_KEY_ENCRYPTION_KEY', secretRef: 'key-encryption-key' }
-          { name: 'PLAYGROUND_APP_NAME', value: 'WNS Agentic AI Playground' }
+          { name: 'PLAYGROUND_APP_NAME', value: appName }
           { name: 'PLAYGROUND_PUBLIC_URL', value: 'https://${prefix}-web.${environmentAca.properties.defaultDomain}' }
           { name: 'PLAYGROUND_APPROVAL_REQUIRED', value: approvalRequired ? 'true' : 'false' }
           { name: 'PLAYGROUND_APPROVAL_EMAIL', value: approvalEmail }

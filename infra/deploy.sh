@@ -33,7 +33,7 @@ IMAGE_BUILD="${IMAGE_BUILD:-acr}"
 if [[ "$IMAGE_BUILD" == "acr" ]]; then
   ( cd "$ROOT" && npm run build:jupyterlite >/dev/null )
   az acr build --registry "$ACR_NAME" --image "playground-api:$TAG" --file "$ROOT/apps/api/Dockerfile" "$ROOT/apps/api" --output none
-  az acr build --registry "$ACR_NAME" --image "playground-web:$TAG" --file "$ROOT/apps/web/Dockerfile" "$ROOT" --output none
+  az acr build --registry "$ACR_NAME" --image "playground-web:$TAG" --file "$ROOT/apps/web/Dockerfile" --build-arg NEXT_PUBLIC_BRAND="${NEXT_PUBLIC_BRAND:-wns}" "$ROOT" --output none
 else
   for repo in playground-api playground-web; do
     az acr repository show-tags --name "$ACR_NAME" --repository "$repo" --query "[?@=='$TAG'] | [0]" -o tsv | grep -q "$TAG" \
@@ -70,6 +70,7 @@ az deployment group create \
                oidcName="${AUTH_OIDC_NAME:-Company sign-in}" \
                allowedDomains="${AUTH_ALLOWED_DOMAINS:-}" \
                adminEmails="${AUTH_ADMIN_EMAILS:-}" \
+               appName="${PLAYGROUND_APP_NAME:-Enterprise AI Playground}" \
                googleClientId="${AUTH_GOOGLE_ID:-}" \
                googleClientSecret="${AUTH_GOOGLE_SECRET:-}" \
                allowDevLogin="${ALLOW_DEV_LOGIN:-auto}" \
