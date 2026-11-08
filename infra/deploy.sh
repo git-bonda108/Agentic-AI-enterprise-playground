@@ -22,7 +22,9 @@ echo "2/4 registry and images (built in Azure)"
 ACR_NAME=$(az acr list --resource-group "$RG" --query "[?starts_with(name, '${PREFIX}acr')].name | [0]" -o tsv)
 if [[ -z "$ACR_NAME" ]]; then
   # First run: create the registry with a deterministic name the template will adopt (same prefix, same resource group hash).
-  ACR_NAME="${PREFIX}acr$(az group show --name "$RG" --query id -o tsv | shasum | cut -c1-13)"
+  # shasum on macOS, sha1sum on Linux and Azure Cloud Shell: the same SHA-1, so the name is the same either way.
+  SHA1=$(command -v shasum || command -v sha1sum)
+  ACR_NAME="${PREFIX}acr$(az group show --name "$RG" --query id -o tsv | "$SHA1" | cut -c1-13)"
   az acr create --resource-group "$RG" --name "$ACR_NAME" --sku Basic --admin-enabled true --output none
 fi
 LOGIN_SERVER=$(az acr show --name "$ACR_NAME" --query loginServer -o tsv)
