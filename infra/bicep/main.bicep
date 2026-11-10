@@ -18,6 +18,10 @@ param location string = resourceGroup().location
 @description('Region for PostgreSQL. Some subscriptions cannot create the Burstable size in every region; choose one where it is offered.')
 param postgresLocation string = location
 
+@secure()
+@description('Optional connection URL of an existing PostgreSQL database (postgresql+psycopg://user:pass@host:5432/db?sslmode=require). When set, no database server is created; the API uses this one.')
+param externalDatabaseUrl string = ''
+
 @description('Optional PostgreSQL server name, e.g. when a failed attempt still holds the default name in another region. Empty keeps the default.')
 param postgresServerName string = ''
 
@@ -149,6 +153,7 @@ param apiMinReplicas int = 1
 
 var suffix = uniqueString(resourceGroup().id)
 var tags = { product: 'enterprise-ai-playground', environment: environment }
+var useExternalDb = !empty(externalDatabaseUrl)
 var postgresName = !empty(postgresServerName) ? postgresServerName : '${prefix}-pg-${suffix}'
 var databaseName = 'playground'
 
@@ -207,7 +212,7 @@ resource secrets 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = [for s in secr
 
 // ---------------------------------------------------------------- data ----------------------------------------------------------------
 
-resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2023-12-01-preview' = {
+resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2023-12-01-preview' = if (!useExternalDb) {
   name: postgresName
   location: postgresLocation
   tags: tags
@@ -223,19 +228,19 @@ resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2023-12-01-preview'
   }
 }
 
-resource postgresExtensions 'Microsoft.DBforPostgreSQL/flexibleServers/configurations@2023-12-01-preview' = {
+resource postgresExtensions 'Microsoft.DBforPostgreSQL/flexibleServers/configurations@2023-12-01-preview' = if (!useExternalDb) {
   parent: postgres
   name: 'azure.extensions'
   properties: { value: 'VECTOR,PG_TRGM', source: 'user-override' }
 }
 
-resource database 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2023-12-01-preview' = {
+resource database 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2023-12-01-preview' = if (!useExternalDb) {
   parent: postgres
   name: databaseName
   properties: { charset: 'UTF8', collation: 'en_US.utf8' }
 }
 
-resource postgresAzureAccess 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRules@2023-12-01-preview' = {
+resource postgresAzureAccess 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRules@2023-12-01-preview' = if (!useExternalDb) {
   parent: postgres
   name: 'allow-azure-services'
   properties: { startIpAddress: '0.0.0.0', endIpAddress: '0.0.0.0' }
@@ -283,7 +288,7 @@ var providerKeys = [
 ]
 var presentProviderKeys = filter(providerKeys, k => !empty(k.value))
 
-var postgresUrl = 'postgresql+psycopg://${postgresAdmin}:${postgresPassword}@${postgres.properties.fullyQualifiedDomainName}:5432/${databaseName}?sslmode=require'
+var postgresUrl = useExternalDb ? externalDatabaseUrl : 'postgresql+psycopg://${postgresAdmin}:${postgresPassword}@${postgres.properties.fullyQualifiedDomainName}:5432/${databaseName}?sslmode=require'
 
 resource api 'Microsoft.App/containerApps@2024-03-01' = {
   name: '${prefix}-api'
@@ -415,5 +420,5 @@ output webUrl string = 'https://${web.properties.configuration.ingress.fqdn}'
 output apiInternalUrl string = 'https://${prefix}-api.internal.${environmentAca.properties.defaultDomain}'
 output registryLoginServer string = registry.properties.loginServer
 output keyVaultName string = vault.name
-output postgresHost string = postgres.properties.fullyQualifiedDomainName
+output postgresHost string = useExternalDb ? 'existing database' : postgres.properties.fullyQualifiedDomainName
 output sessionsPoolEndpoint string = sessionsPool.properties.poolManagementEndpoint
