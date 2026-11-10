@@ -18,6 +18,9 @@ param location string = resourceGroup().location
 @description('Region for PostgreSQL. Some subscriptions cannot create the Burstable size in every region; choose one where it is offered.')
 param postgresLocation string = location
 
+@description('Optional PostgreSQL server name, e.g. when a failed attempt still holds the default name in another region. Empty keeps the default.')
+param postgresServerName string = ''
+
 @description('PostgreSQL compute size, e.g. Standard_B1ms (Burstable) or Standard_D2ds_v5 (GeneralPurpose). Empty picks by environment.')
 param postgresSku string = ''
 
@@ -146,7 +149,7 @@ param apiMinReplicas int = 1
 
 var suffix = uniqueString(resourceGroup().id)
 var tags = { product: 'enterprise-ai-playground', environment: environment }
-var postgresName = '${prefix}-pg-${suffix}'
+var postgresName = !empty(postgresServerName) ? postgresServerName : '${prefix}-pg-${suffix}'
 var databaseName = 'playground'
 
 // ---------------------------------------------------------------- observability ----------------------------------------------------------------

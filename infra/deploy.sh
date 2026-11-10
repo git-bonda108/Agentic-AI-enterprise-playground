@@ -54,6 +54,7 @@ az deployment group create \
                postgresPassword="$PG_PASSWORD" \
                postgresLocation="${PG_LOCATION:-$LOCATION}" \
                postgresSku="${PG_SKU:-}" \
+               postgresServerName="${PG_NAME:-}" \
                postgresTier="${PG_TIER:-}" \
                internalKey="$PLAYGROUND_INTERNAL_KEY" \
                authSecret="$AUTH_SECRET" \
