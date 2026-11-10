@@ -53,6 +53,8 @@ az deployment group create \
                webImage="$LOGIN_SERVER/playground-web:$TAG" \
                postgresPassword="$PG_PASSWORD" \
                postgresLocation="${PG_LOCATION:-$LOCATION}" \
+               postgresSku="${PG_SKU:-}" \
+               postgresTier="${PG_TIER:-}" \
                internalKey="$PLAYGROUND_INTERNAL_KEY" \
                authSecret="$AUTH_SECRET" \
                anthropicApiKey="${ANTHROPIC_API_KEY:-}" \

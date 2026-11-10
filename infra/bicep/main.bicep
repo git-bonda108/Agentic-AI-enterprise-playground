@@ -18,6 +18,12 @@ param location string = resourceGroup().location
 @description('Region for PostgreSQL. Some subscriptions cannot create the Burstable size in every region; choose one where it is offered.')
 param postgresLocation string = location
 
+@description('PostgreSQL compute size, e.g. Standard_B1ms (Burstable) or Standard_D2ds_v5 (GeneralPurpose). Empty picks by environment.')
+param postgresSku string = ''
+
+@description('PostgreSQL tier matching postgresSku: Burstable or GeneralPurpose. Empty picks by environment.')
+param postgresTier string = ''
+
 @description('Environment tag: pilot, staging or production.')
 @allowed(['pilot', 'staging', 'production'])
 param environment string = 'pilot'
@@ -202,7 +208,7 @@ resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2023-12-01-preview'
   name: postgresName
   location: postgresLocation
   tags: tags
-  sku: { name: environment == 'production' ? 'Standard_D2ds_v5' : 'Standard_B1ms', tier: environment == 'production' ? 'GeneralPurpose' : 'Burstable' }
+  sku: { name: !empty(postgresSku) ? postgresSku : (environment == 'production' ? 'Standard_D2ds_v5' : 'Standard_B1ms'), tier: !empty(postgresTier) ? postgresTier : (environment == 'production' ? 'GeneralPurpose' : 'Burstable') }
   properties: {
     version: '16'
     administratorLogin: postgresAdmin
