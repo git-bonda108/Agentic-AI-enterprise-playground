@@ -332,6 +332,8 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
           { name: 'PLAYGROUND_SMTP_FROM', value: smtpUser }
         ], concat(map(presentProviderKeys, k => { name: k.env, secretRef: k.secret }), empty(smtpPassword) ? [] : [{ name: 'PLAYGROUND_SMTP_PASSWORD', secretRef: 'smtp-password' }]))
         probes: [
+          // First start on an empty database loads the catalogs; allow up to five minutes before liveness takes over.
+          { type: 'Startup', httpGet: { path: '/health', port: 8000 }, periodSeconds: 10, timeoutSeconds: 5, initialDelaySeconds: 5, failureThreshold: 30 }
           { type: 'Liveness', httpGet: { path: '/health', port: 8000 }, periodSeconds: 30, timeoutSeconds: 5, initialDelaySeconds: 15, failureThreshold: 3 }
           { type: 'Readiness', httpGet: { path: '/health', port: 8000 }, periodSeconds: 10, timeoutSeconds: 5, initialDelaySeconds: 5 }
         ]

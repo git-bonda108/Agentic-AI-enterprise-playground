@@ -94,8 +94,9 @@ WEB_URL=$(python3 -c "import json; print(json.load(open('$ROOT/infra/last-deploy
 
 echo "4/4 smoke test"
 for _ in $(seq 1 30); do
-  if curl -fsS "$WEB_URL/api/health" >/dev/null 2>&1; then echo "web is up: $WEB_URL"; exit 0; fi
+  # The web app answers even when the API is down, so wait until it reports the API online too.
+  if curl -fsS "$WEB_URL/api/health" 2>/dev/null | grep -q '"api":"online"'; then echo "web and API are up: $WEB_URL"; exit 0; fi
   sleep 10
 done
-echo "web did not answer within five minutes; check: az containerapp logs show -n ${PREFIX}-web -g $RG --follow" >&2
+echo "web or API not ready within five minutes; check: az containerapp logs show -n ${PREFIX}-api -g $RG --type console --tail 80" >&2
 exit 1
