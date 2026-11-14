@@ -90,6 +90,13 @@ az deployment group create \
                smtpPassword="${PLAYGROUND_SMTP_PASSWORD:-}" \
   --query "properties.outputs" -o json > "$ROOT/infra/last-deployment.json"
 
+# Container Apps read secrets only when a revision starts. A rerun can change the shared internal key and session
+# secret, so both apps get a new revision here and always run with the same, current values.
+STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+for app in "${PREFIX}-api" "${PREFIX}-web"; do
+  az containerapp update -n "$app" -g "$RG" --set-env-vars "PLAYGROUND_DEPLOYED_AT=$STAMP" --output none
+done
+
 WEB_URL=$(python3 -c "import json; print(json.load(open('$ROOT/infra/last-deployment.json'))['webUrl']['value'])")
 
 echo "4/4 smoke test"
